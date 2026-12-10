@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Student Mental Health 醫學生心理健康資料分析 | 統計學期末專題報告</title>
+    
+    <!-- Google Fonts: Inter 與 Noto Sans TC (繁體中文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#1e3a5f',
+                        slateText: '#475569',
+                        tealAccent: '#0d9488',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN (預留後續視覺化統計圖表使用) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- 自訂樣式：列印最佳化與學術排版微調 -->
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .math-symbol {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- ==================== 1. 置頂導覽列 (Sticky Navigation Bar) ==================== -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- 左側品牌/標題 -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:bg-[#162d4a] transition-colors">
+                        Σ
+                    </div>
+                    <span class="font-bold text-[#1e3a5f] tracking-tight text-sm sm:text-base">
+                        統計學期末專題
+                    </span>
+                </a>
+
+                <!-- 桌面版導覽連結 -->
+                <div class="hidden lg:flex items-center space-x-1">
+                    <a href="#preprocessing" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">資料與前處理</a>
+                    <a href="#codebook" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">變項說明 Codebook</a>
+                    <a href="#descriptive" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">描述性統計</a>
+                    <a href="#charts" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">視覺化圖表</a>
+                    <a href="#inference" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">推論統計分析</a>
+                    <a href="#conclusion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1e3a5f] hover:bg-slate-100 transition-colors">研究結論</a>
+                </div>
+
+                <!-- 右側操作按鈕與手機版選單按鈕 -->
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-white bg-[#1e3a5f] hover:bg-[#152a45] shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">列印 / 存成 PDF</span>
+                        <span class="sm:hidden">列印</span>
+                    </button>
+
+                    <!-- 手機版漢堡選單按鈕 -->
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="開啟選單">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <a href="#preprocessing" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">資料與前處理</a>
+            <a href="#codebook" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">變項說明 Codebook</a>
+            <a href="#descriptive" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">描述性統計</a>
+            <a href="#charts" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">視覺化圖表</a>
+            <a href="#inference" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">推論統計分析</a>
+            <a href="#conclusion" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">研究結論</a>
+        </div>
+    </nav>
+
+    <!-- ==================== 主要內容容器 ==================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+        <!-- ==================== 2. 專題標題與基本資訊 (Hero Header) ==================== -->
+        <header class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-10 relative overflow-hidden">
+            <!-- 頂部學術識別色條 -->
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#1e3a5f] via-[#2b5284] to-[#0d9488]"></div>
+            
+            <div class="space-y-4">
+                <!-- 課程與資料集徽章 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1e3a5f]/10 text-[#1e3a5f] text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-[#1e3a5f]"></span>
+                        統計學期末專題報告 — 資料清理與變項架構
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium">
+                        Dataset: Medical Student Mental Health
+                    </span>
+                </div>
+
+                <!-- 主標題與副標題 -->
+                <h1 class="text-2xl sm:text-4xl font-bold text-[#1e3a5f] leading-tight tracking-tight">
+                    Medical Student Mental Health 醫學生心理健康資料分析
+                </h1>
+                <p class="text-[#475569] text-base sm:text-lg max-w-3xl leading-relaxed">
+                    本專題針對 886 位醫學生之心理健康與學習適應公開資料集進行系統性資料清理、尺度定義與統計建模，探討同理心、情緒辨識能力與憂鬱、焦慮及學習倦怠指標間的統計關聯。
+                </p>
+
+                <!-- 組員與報告資訊網格 (可點擊直接編輯) -->
+                <div class="pt-6 mt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="group">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                            組員姓名 <span class="text-[10px] text-teal-600 font-normal no-print">(點擊可編輯)</span>
+                        </p>
+                        <p contenteditable="true" class="mt-1 text-sm sm:text-base font-medium text-slate-800 px-1.5 py-0.5 -mx-1.5 rounded hover:bg-slate-100 focus:bg-blue-50 focus:outline-none">
+                            請輸入組員姓名
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                            學號 <span class="text-[10px] text-teal-600 font-normal no-print">(點擊可編輯)</span>
+                        </p>
+                        <p contenteditable="true" class="mt-1 text-sm sm:text-base font-medium text-slate-800 px-1.5 py-0.5 -mx-1.5 rounded hover:bg-slate-100 focus:bg-blue-50 focus:outline-none">
+                            請輸入學號
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                            指導教授 <span class="text-[10px] text-teal-600 font-normal no-print">(點擊可編輯)</span>
+                        </p>
+                        <p contenteditable="true" class="mt-1 text-sm sm:text-base font-medium text-slate-800 px-1.5 py-0.5 -mx-1.5 rounded hover:bg-slate-100 focus:bg-blue-50 focus:outline-none">
+                            請輸入指導教授姓名
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">報告日期</p>
+                        <p contenteditable="true" class="mt-1 text-sm sm:text-base font-medium text-slate-800 px-1.5 py-0.5 -mx-1.5 rounded hover:bg-slate-100 focus:bg-blue-50 focus:outline-none">
+                            2026 年 12 月
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== 3. 核心摘要 KPI 卡片 (4張) ==================== -->
+        <section aria-label="資料集核心摘要指標" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- KPI 1 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-[#475569]">有效樣本數 (<span class="math-symbol">N</span>)</span>
+                    <span class="p-2 rounded-lg bg-[#1e3a5f]/10 text-[#1e3a5f]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-bold text-[#1e3a5f]">886</span>
+                    <span class="text-sm font-medium text-[#475569]">位醫學生</span>
+                </div>
+                <p class="mt-2 text-xs text-teal-700 font-medium">無重複受試者編號，完整保留</p>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-[#475569]">研究變項總數</span>
+                    <span class="p-2 rounded-lg bg-teal-50 text-[#0d9488]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-bold text-[#1e3a5f]">20</span>
+                    <span class="text-sm font-medium text-[#475569]">個變項</span>
+                </div>
+                <p class="mt-2 text-xs text-[#475569]">涵蓋人口學、同理心與心理健康指標</p>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-[#475569]">缺失值數量</span>
+                    <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-bold text-[#0d9488]">0</span>
+                    <span class="text-sm font-medium text-[#475569]">筆 (0.0%)</span>
+                </div>
+                <p class="mt-2 text-xs text-[#475569]">前處理前後皆無缺失或異常值</p>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-[#475569]">測量尺度類別</span>
+                    <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-bold text-[#1e3a5f]">4</span>
+                    <span class="text-sm font-medium text-[#475569]">種尺度</span>
+                </div>
+                <p class="mt-2 text-xs text-[#475569]">名目、次序、近似等距、比例尺度</p>
+            </div>
+        </section>
+
+        <!-- ==================== 4. 第一部分：研究資料來源與前處理 ==================== -->
+        <section id="preprocessing" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">01</span>
+                <h2 class="text-2xl font-bold text-[#1e3a5f]">研究資料來源與前處理</h2>
+            </div>
+
+            <!-- 完整資料來源與前處理說明框 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 print-break-inside-avoid">
+                <div class="border-l-4 border-[#0d9488] pl-4 sm:pl-5 py-1 bg-slate-50/70 rounded-r-xl">
+                    <h3 class="text-sm font-bold text-[#1e3a5f] uppercase tracking-wider mb-2">資料清理與型別設定說明</h3>
+                    <p class="text-slate-700 leading-relaxed text-base">
+                        本研究使用 Medical Student Mental Health 公開資料集，共包含 886 位醫學生及 20 個變項。資料經過初步檢查後，未發現缺失值、重複資料列及重複受試者編號。依據原始 Codebook 進行變項尺度設定，將類別變項轉換為 factor，健康滿意度轉換為有序類別變項，並保留數值型變項及原始變項名稱。轉換後再次檢查缺失值，確認未產生新增缺失值，因此目前保留全部 886 筆資料進行後續統計分析。
+                    </p>
+                </div>
+
+                <!-- 3 張資料前處理檢核步驟卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-2">
+                    <!-- 步驟 1 -->
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#1e3a5f] text-white">STEP 1</span>
+                            <span class="text-xs font-semibold text-teal-700 flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                檢核通過
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">1. 原始資料完整性檢核</h4>
+                        <p class="text-sm text-[#475569] leading-relaxed">
+                            匯入原始資料集（886 列 × 20 欄），全面掃描遺漏值（NA）、重複觀測列與 <code class="px-1.5 py-0.5 rounded bg-slate-200/70 text-xs font-mono text-slate-800">id</code> 唯一性，確認無任何缺失或重複紀錄。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 2 -->
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#1e3a5f] text-white">STEP 2</span>
+                            <span class="text-xs font-semibold text-teal-700 flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                轉換完成
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">2. 變項測量尺度與型別轉換</h4>
+                        <p class="text-sm text-[#475569] leading-relaxed">
+                            依原始 Codebook 將名目變項轉為 <code class="px-1.5 py-0.5 rounded bg-slate-200/70 text-xs font-mono text-slate-800">factor</code>，健康滿意度（<code class="px-1.5 py-0.5 rounded bg-slate-200/70 text-xs font-mono text-slate-800">health</code>）設為有序類別變項（ordered factor），其餘保留數值型態與原始欄位名稱。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 3 -->
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#1e3a5f] text-white">STEP 3</span>
+                            <span class="text-xs font-semibold text-teal-700 flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                零新增缺失
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">3. 轉換後二次缺失值複查</h4>
+                        <p class="text-sm text-[#475569] leading-relaxed">
+                            完成資料型別與水準編碼轉換後，再次執行全資料集缺失值檢查，確認無強制轉型產生之新增缺失值，最終保留全部 886 筆有效樣本。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. 第二部分：資料集變項及欄位說明（Codebook） ==================== -->
+        <section id="codebook" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">02</span>
+                    <h2 class="text-2xl font-bold text-[#1e3a5f]">資料集變項及欄位說明（Codebook）</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-[#475569]">共 20 個研究變項 • 支援尺度篩選與關鍵字搜尋</span>
+            </div>
+
+            <!-- 互動控制列：尺度篩選按鈕 + 關鍵字搜尋框 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4 no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- 尺度篩選按鈕群組 -->
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="測量尺度篩選">
+                        <button type="button" onclick="filterCodebook('all')" id="cb-btn-all" class="cb-filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#1e3a5f] text-white shadow-sm transition-all cursor-pointer">
+                            全部 (20)
+                        </button>
+                        <button type="button" onclick="filterCodebook('名目尺度')" id="cb-btn-名目尺度" class="cb-filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+                            名目尺度 (6)
+                        </button>
+                        <button type="button" onclick="filterCodebook('次序尺度')" id="cb-btn-次序尺度" class="cb-filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+                            次序尺度 (2)
+                        </button>
+                        <button type="button" onclick="filterCodebook('近似等距尺度')" id="cb-btn-近似等距尺度" class="cb-filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+                            近似等距尺度 (9)
+                        </button>
+                        <button type="button" onclick="filterCodebook('比例尺度')" id="cb-btn-比例尺度" class="cb-filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+                            比例尺度 (3)
+                        </button>
+                    </div>
+
+                    <!-- 關鍵字即時搜尋框 -->
+                    <div class="relative w-full lg:w-72">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input type="text" id="codebook-search" oninput="renderCodebookTable()" placeholder="搜尋變項代碼、中文名稱或說明..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Codebook 20 列完整資料表格 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#1e3a5f] text-white text-xs font-semibold uppercase tracking-wider">
+                                <th class="py-3.5 px-4 w-12 text-center">#</th>
+                                <th class="py-3.5 px-4 w-36">變項名稱</th>
+                                <th class="py-3.5 px-4 w-44">中文名稱</th>
+                                <th class="py-3.5 px-4 w-36">測量尺度</th>
+                                <th class="py-3.5 px-5">變項說明及編碼</th>
+                            </tr>
+                        </thead>
+                        <tbody id="codebook-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- 由 JavaScript 動態渲染 20 筆變項資料，同時支援篩選與搜尋 -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- 底部計數與圖例說明 -->
+                <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#475569]">
+                    <span id="codebook-count">顯示 20 / 20 個變項</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500"></span>名目尺度 (Nominal)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>次序尺度 (Ordinal)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span>近似等距 (Approx. Interval)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#0d9488]"></span>比例尺度 (Ratio)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. 第三部分：描述性統計分析 (預留分析結果區塊) ==================== -->
+        <section id="descriptive" class="scroll-mt-24 space-y-6 print-break-inside-avoid">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">03</span>
+                    <h2 class="text-2xl font-bold text-[#1e3a5f]">描述性統計分析</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    待填入正式統計分析數據
+                </span>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
+                    <p class="text-sm text-[#475569]">
+                        針對連續型與近似等距量表變項（年齡、課外讀書時數、同理心量表、情緒辨識能力、憂鬱、焦慮與學習倦怠分量表）計算平均數（Mean）、標準差（SD）、中位數（Median）與四分位距（IQR）；針對類別變項計算次數分配與百分比。
+                    </p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="py-3.5 px-5">主要分析變項</th>
+                                <th class="py-3.5 px-4 text-right">樣本數 (<span class="math-symbol">N</span>)</th>
+                                <th class="py-3.5 px-4 text-right">平均數 (Mean)</th>
+                                <th class="py-3.5 px-4 text-right">標準差 (SD)</th>
+                                <th class="py-3.5 px-4 text-right">中位數 (Median)</th>
+                                <th class="py-3.5 px-5 text-right">範圍 (Min – Max)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm text-slate-600">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">age</code>年齡（歲）</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">stud_h</code>每週課外讀書時數（小時）</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">jspe</code>同理心總分 (JSPE)</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">cesd</code>憂鬱程度 (CES-D)</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">stai_t</code>焦慮程度 (STAI)</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-5 font-medium text-slate-900"><code class="text-xs font-mono text-[#1e3a5f] mr-1.5">mbi_ex / cy / ea</code>學習倦怠三構面 (MBI)</td>
+                                <td class="py-3.5 px-4 text-right font-mono">886</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-400">[待填入]</td>
+                                <td class="py-3.5 px-5 text-right font-mono text-slate-400">[待填入]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. 第四部分：視覺化統計圖表 (Chart.js 框架) ==================== -->
+        <section id="charts" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">04</span>
+                    <h2 class="text-2xl font-bold text-[#1e3a5f]">視覺化統計圖表</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    圖表框架已就緒，待匯入正式統計數據
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 圖表框架 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm print-break-inside-avoid">
+                    <div class="mb-4">
+                        <span class="text-xs font-semibold text-[#0d9488] uppercase tracking-wider">Figure 1 • 樣本結構分布</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5">各年級 (<code class="text-sm font-mono">year</code>) 受試醫學生人數分布</h3>
+                        <p class="text-xs text-[#475569] mt-1">※ 目前為示意佔位比例，完成 R/SPSS 次數分配分析後即可替換為實際人數。</p>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="placeholderBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 圖表框架 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm print-break-inside-avoid">
+                    <div class="mb-4">
+                        <span class="text-xs font-semibold text-[#0d9488] uppercase tracking-wider">Figure 2 • 心理健康指標關聯</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5">憂鬱程度 (<code class="text-sm font-mono">cesd</code>) 與焦慮程度 (<code class="text-sm font-mono">stai_t</code>) 關係圖</h3>
+                        <p class="text-xs text-[#475569] mt-1">※ 預留雙變項散佈圖與迴歸趨勢線畫布，待填入實際量表分數。</p>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="placeholderScatterChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 8. 第五部分：推論統計分析與研究結論 ==================== -->
+        <section id="inference" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">05</span>
+                    <h2 class="text-2xl font-bold text-[#1e3a5f]">推論統計分析（假設檢定與迴歸模型）</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    待填入檢定統計量與 p-value
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 預留卡片 1：組間差異與相關分析 -->
+                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 shadow-sm space-y-4 print-break-inside-avoid">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#1e3a5f]">分析模組 A：群體差異檢定與相關分析</h3>
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">t-test / ANOVA / Correlation</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-sm text-[#475569]">
+                        <p><strong>虛無假設 (H₀)：</strong>不同性別、年級或心理諮詢經驗組別在憂鬱 (<code class="font-mono text-xs">cesd</code>) 與焦慮 (<code class="font-mono text-xs">stai_t</code>) 分數上無顯著差異。</p>
+                        <p><strong>檢定統計量與顯著性：</strong><span class="text-slate-400 font-mono">[待填入 F / t 統計量、自由度 df 與 p-value]</span></p>
+                    </div>
+                    <p class="text-sm text-slate-500 italic">
+                        ※ 跑出統計報表後，可將檢定結果與統計解釋直接更新於此區塊。
+                    </p>
+                </div>
+
+                <!-- 預留卡片 2：多元線性迴歸 / 邏輯斯迴歸 -->
+                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 shadow-sm space-y-4 print-break-inside-avoid">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#1e3a5f]">分析模組 B：多元迴歸預測模型</h3>
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">Multiple Regression</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-sm text-[#475569]">
+                        <p><strong>模型設定：</strong>以同理心 (<code class="font-mono text-xs">jspe</code>)、情緒辨識 (<code class="font-mono text-xs">erec_mean</code>) 與讀書時數 (<code class="font-mono text-xs">stud_h</code>) 預測心理健康與學業效能 (<code class="font-mono text-xs">mbi_ea</code>)。</p>
+                        <p><strong>模型解釋力：</strong><span class="text-slate-400 font-mono">[待填入 Ŷ 迴歸方程式、R² 與 Adjusted R²]</span></p>
+                    </div>
+                    <p class="text-sm text-slate-500 italic">
+                        ※ 跑出迴歸係數表後，可將標準化迴歸係數（β）與顯著因子填入此處。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 9. 第六部分：研究結論與建議 ==================== -->
+        <section id="conclusion" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a5f] text-white font-bold text-sm">06</span>
+                <h2 class="text-2xl font-bold text-[#1e3a5f]">研究結論與實務建議</h2>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 print-break-inside-avoid">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-2">
+                        <h3 class="text-base font-bold text-[#1e3a5f] flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#0d9488]"></span>
+                            1. 資料品質與前處理小結
+                        </h3>
+                        <p class="text-sm text-[#475569] leading-relaxed">
+                            本研究成功完成 Medical Student Mental Health 資料集（<span class="math-symbol">N</span> = 886，20 變項）之尺度轉換與完整性驗證，確認零缺失值與零重複樣本，為後續推論統計建立穩健基礎。
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-base font-bold text-[#1e3a5f] flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            2. 實證統計發現（待更新）
+                        </h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            [完成描述性統計與推論分析後，在此總結醫學生心理健康、同理心與學習倦怠之主要顯著發現。]
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-base font-bold text-[#1e3a5f] flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            3. 研究限制與建議（待更新）
+                        </h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            [針對橫斷面問卷設計限制進行說明，並對醫學教育輔導與學生心理支持提出具體建議。]
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 參考資料 -->
+                <div class="pt-5 border-t border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">資料來源與參考文獻 (Data Source &amp; References)</h4>
+                    <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        Carrard, V., Bourquin, C., Berney, S., Schlegel, K., Gaume, J., Bart, P. A., Preisig, M., Schmid Mast, M., &amp; Berney, A. (2022). The relationship between medical students' empathy, mental health, and burnout: A cross-sectional study. <em>Medical Teacher</em>, 44(12), 1392-1399. (Medical Student Mental Health Public Dataset, N = 886).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 10. 頁尾 (Footer) ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-[#475569]">
+            <div>
+                <p class="font-semibold text-[#1e3a5f]">統計學期末專題報告 — Medical Student Mental Health 資料分析</p>
+                <p class="text-xs mt-1 text-slate-400">樣本數 N = 886 | 變項數 = 20 | 資料清理與 Codebook 架構已完成</p>
+            </div>
+            <div class="text-xs text-slate-400 no-print">
+                學術簡報網頁架構 • 支援桌面與行動裝置瀏覽及 PDF 列印
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JavaScript：Codebook 資料、篩選搜尋與示意圖表 ==================== -->
+    <script>
+        // 1. 手機版選單切換
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 2. 完整 20 個變項 Codebook 資料陣列
+        const codebookData = [
+            { index: 1, name: 'id', zhName: '受試者編號', scale: '名目尺度', desc: '受試者唯一識別碼' },
+            { index: 2, name: 'age', zhName: '年齡', scale: '比例尺度', desc: '填寫問卷時的年齡（歲）' },
+            { index: 3, name: 'year', zhName: '就讀年級', scale: '次序尺度', desc: '1～6 = 一至六年級' },
+            { index: 4, name: 'sex', zhName: '性別', scale: '名目尺度', desc: '1 = 男；2 = 女；3 = 非二元性別' },
+            { index: 5, name: 'glang', zhName: '母語', scale: '名目尺度', desc: '依原始 Codebook 語言代碼分類' },
+            { index: 6, name: 'part', zhName: '是否有伴侶', scale: '名目尺度', desc: '0 = 無；1 = 有' },
+            { index: 7, name: 'job', zhName: '是否有支薪工作', scale: '名目尺度', desc: '0 = 無；1 = 有' },
+            { index: 8, name: 'stud_h', zhName: '每週課外讀書時數', scale: '比例尺度', desc: '每週正式課程以外的平均讀書時數（小時）' },
+            { index: 9, name: 'health', zhName: '健康滿意度', scale: '次序尺度', desc: '1 = 非常不滿意；2 = 不滿意；3 = 普通；4 = 滿意；5 = 非常滿意' },
+            { index: 10, name: 'psyt', zhName: '心理專業諮詢經驗', scale: '名目尺度', desc: '過去12個月是否曾諮詢心理治療師或精神科醫師；0 = 無；1 = 有' },
+            { index: 11, name: 'jspe', zhName: '同理心總分', scale: '近似等距尺度', desc: 'JSPE 同理心量表總分' },
+            { index: 12, name: 'qcae_cog', zhName: '認知同理心', scale: '近似等距尺度', desc: 'QCAE 認知同理心分量表分數' },
+            { index: 13, name: 'qcae_aff', zhName: '情感同理心', scale: '近似等距尺度', desc: 'QCAE 情感同理心分量表分數' },
+            { index: 14, name: 'amsp', zhName: 'AMSP 量表總分', scale: '近似等距尺度', desc: 'AMSP 量表總分' },
+            { index: 15, name: 'erec_mean', zhName: '情緒辨識能力', scale: '比例尺度', desc: 'GERT 情緒辨識測驗平均答對比例' },
+            { index: 16, name: 'cesd', zhName: '憂鬱程度', scale: '近似等距尺度', desc: 'CES-D 憂鬱量表總分' },
+            { index: 17, name: 'stai_t', zhName: '焦慮程度', scale: '近似等距尺度', desc: 'STAI 焦慮量表分數' },
+            { index: 18, name: 'mbi_ex', zhName: '情緒衰竭', scale: '近似等距尺度', desc: 'MBI 情緒衰竭分量表分數' },
+            { index: 19, name: 'mbi_cy', zhName: '疏離感', scale: '近似等距尺度', desc: 'MBI 疏離感分量表分數' },
+            { index: 20, name: 'mbi_ea', zhName: '學業效能', scale: '近似等距尺度', desc: 'MBI 學業效能分量表分數' }
+        ];
+
+        // 測量尺度對應的學術標籤色系 (Badge Styles)
+        function getScaleBadgeClass(scale) {
+            switch (scale) {
+                case '名目尺度':
+                    return 'bg-slate-100 text-slate-700 border-slate-300';
+                case '次序尺度':
+                    return 'bg-amber-50 text-amber-800 border-amber-200';
+                case '近似等距尺度':
+                    return 'bg-blue-50 text-[#1e3a5f] border-blue-200';
+                case '比例尺度':
+                    return 'bg-teal-50 text-teal-800 border-teal-200';
+                default:
+                    return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        let currentScaleFilter = 'all';
+
+        // 切換測量尺度篩選
+        window.filterCodebook = function(scale) {
+            currentScaleFilter = scale;
+            document.querySelectorAll('.cb-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#1e3a5f]', 'text-white', 'shadow-sm', 'font-semibold');
+                btn.classList.add('bg-slate-100', 'text-slate-700', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`cb-btn-${scale}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-700', 'font-medium');
+                activeBtn.classList.add('bg-[#1e3a5f]', 'text-white', 'shadow-sm', 'font-semibold');
+            }
+            renderCodebookTable();
+        };
+
+        // 渲染 Codebook 表格
+        window.renderCodebookTable = function() {
+            const tbody = document.getElementById('codebook-tbody');
+            const countSpan = document.getElementById('codebook-count');
+            const keyword = document.getElementById('codebook-search').value.trim().toLowerCase();
+
+            const filtered = codebookData.filter(item => {
+                const matchScale = currentScaleFilter === 'all' || item.scale === currentScaleFilter;
+                const matchKeyword = !keyword ||
+                    item.name.toLowerCase().includes(keyword) ||
+                    item.zhName.toLowerCase().includes(keyword) ||
+                    item.scale.toLowerCase().includes(keyword) ||
+                    item.desc.toLowerCase().includes(keyword);
+                return matchScale && matchKeyword;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-5 text-center text-slate-400">
+                            找不到符合「${keyword}」的變項，請嘗試其他關鍵字或重設篩選條件。
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filtered.map(item => `
+                    <tr class="hover:bg-teal-50/30 transition-colors">
+                        <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-400">${item.index}</td>
+                        <td class="py-3.5 px-4">
+                            <code class="px-2 py-0.5 rounded bg-slate-100 text-[#1e3a5f] font-mono text-xs sm:text-sm font-semibold border border-slate-200/80">${item.name}</code>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-slate-900">${item.zhName}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getScaleBadgeClass(item.scale)}">
+                                ${item.scale}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-[#475569] leading-relaxed">${item.desc}</td>
+                    </tr>
+                `).join('');
+            }
+
+            countSpan.textContent = `顯示 ${filtered.length} / ${codebookData.length} 個變項`;
+        };
+
+        // 頁面載入時立即渲染完整 20 筆 Codebook
+        renderCodebookTable();
+
+        // 3. 初始化預留之 Chart.js 示意圖表框架
+        Chart.defaults.font.family = '"Inter", "Noto Sans TC", sans-serif';
+        Chart.defaults.color = '#475569';
+
+        // 示意圖 1：長條圖框架 (一至六年級)
+        const barCtx = document.getElementById('placeholderBarChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['一年級', '二年級', '三年級', '四年級', '五年級', '六年級'],
+                datasets: [{
+                    label: '示意人數 (待填入實際次數)',
+                    data: [150, 150, 150, 146, 145, 145],
+                    backgroundColor: 'rgba(30, 58, 95, 0.2)',
+                    borderColor: '#1e3a5f',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `示意佔位數值：${ctx.parsed.y} 人 (待更新)`
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+                }
+            }
+        });
+
+        // 示意圖 2：散佈圖框架 (CES-D vs STAI-T)
+        const scatterCtx = document.getElementById('placeholderScatterChart').getContext('2d');
+        new Chart(scatterCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: '示意資料點 (待填入 CES-D 與 STAI-T 實際分數)',
+                    data: [
+                        { x: 8, y: 32 }, { x: 12, y: 38 }, { x: 16, y: 42 },
+                        { x: 21, y: 48 }, { x: 25, y: 52 }, { x: 30, y: 58 }
+                    ],
+                    backgroundColor: 'rgba(13, 148, 136, 0.45)',
+                    borderColor: '#0d9488',
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: '憂鬱程度總分 (cesd)' },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    y: {
+                        title: { display: true, text: '焦慮程度分數 (stai_t)' },
+                        grid: { color: '#f1f5f9' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
