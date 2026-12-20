@@ -1,0 +1,66 @@
+R version 4.6.1 (2026-06-24 ucrt)
+tidyverse 2.0.0
+gt 1.3.0
+effectsize 1.0.3
+資料維度：2139 × 24
+Factor：15，數值型：9，缺失值：0
+
+獨立樣本描述統計
+  治療類型    n   Mean     SD Median     Q1  Q3
+1    僅ZDV  532 336.14 130.96  330.5 243.75 418
+2 其他療法 1607 382.95 147.08  364.0 276.00 475
+
+	Shapiro-Wilk normality test
+
+data:  hiv$cd420[hiv$treat == "僅ZDV"]
+W = 0.98531, p-value = 3.353e-05
+
+
+	Shapiro-Wilk normality test
+
+data:  hiv$cd420[hiv$treat == "其他療法"]
+W = 0.9689, p-value < 2.2e-16
+
+
+	Welch Two Sample t-test
+
+data:  cd420 by treat
+t = -6.9244, df = 1008.9, p-value = 7.781e-12
+alternative hypothesis: true difference in means between group 僅ZDV and group 其他療法 is not equal to 0
+95 percent confidence interval:
+ -60.07615 -33.54484
+sample estimates:
+   mean in group 僅ZDV mean in group 其他療法 
+              336.1391               382.9496 
+
+Cohen's d |         95% CI
+--------------------------
+-0.33     | [-0.43, -0.23]
+
+- Estimated using pooled SD.
+配對描述統計
+          時間點    n   Mean     SD  Min  Max
+1           基線 2139 350.50 118.57    0 1199
+2     第20 ± 5週 2139 371.31 144.63   49 1119
+3 差值（後－前） 2139  20.81 122.32 -634  860
+
+	Shapiro-Wilk normality test
+
+data:  hiv$cd420 - hiv$cd40
+W = 0.96922, p-value < 2.2e-16
+
+
+	Paired t-test
+
+data:  hiv$cd420 and hiv$cd40
+t = 7.8667, df = 2138, p-value = 5.73e-15
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 15.61931 25.99266
+sample estimates:
+mean difference 
+       20.80598 
+
+Cohen's d |       95% CI
+------------------------
+0.17      | [0.13, 0.21]
