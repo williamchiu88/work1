@@ -105,6 +105,7 @@ table3_data <- data.frame(
 
 table3 <- table3_data |>
   gt() |>
+  fmt_number(columns = S, decimals = 1, use_seps = FALSE) |>
   tab_header(
     title = "表3. 基線 CD4與第20 ± 5週 CD4的 Spearman 相關分析"
   ) |>

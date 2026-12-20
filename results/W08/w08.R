@@ -211,6 +211,7 @@ table3_data <- data.frame(
 
 table3 <- table3_data |>
   gt() |>
+  fmt_number(columns = V, decimals = 1, use_seps = FALSE) |>
   tab_header(
     title = "表3. Wilcoxon Signed-Rank 檢定結果：追蹤與基線 CD4 比較"
   ) |>
