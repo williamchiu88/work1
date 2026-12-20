@@ -1,0 +1,61 @@
+R version 4.6.1 (2026-06-24 ucrt)
+tidyverse 2.0.0
+gt 1.3.0
+rstatix 1.1.0
+資料維度：2139 × 25
+Factor：15，數值型：10，缺失值：0
+# A tibble: 2 × 7
+  治療類型     n Median    Q1    Q3  Mean    SD
+  <fct>    <int>  <dbl> <dbl> <dbl> <dbl> <dbl>
+1 僅ZDV      532   330.  244.   418  336.  131.
+2 其他療法  1607   364   276    475  383.  147.
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  cd420 by treat
+W = 353110, p-value = 1.727e-09
+alternative hypothesis: true location shift is not equal to 0
+
+                比較      W     Z      p    r 效果量
+W 僅 ZDV vs 其他療法 353110 6.022 < .001 0.13     小
+    5%    25%    50%    75%    95% 
+-160.1  -53.0   13.0   89.0  223.1 
+非零配對差值數： 2120 
+
+	Wilcoxon signed rank test with continuity correction
+
+data:  hiv$cd420 and hiv$cd40
+V = 1325097, p-value = 1.007e-12
+alternative hypothesis: true location shift is not equal to 0
+
+                比較       V     Z      p     r 效果量
+V 第20 ± 5週 vs 基線 1325097 7.129 < .001 0.155     小
+# A tibble: 4 × 7
+  治療組別     n Median    Q1    Q3  Mean    SD
+  <fct>    <int>  <dbl> <dbl> <dbl> <dbl> <dbl>
+1 ZDV        532  -15   -74    44.2 -17.1  105.
+2 ZDV+ddI    522   43.5 -22.8 129.   54.4  144.
+3 ZDV+Zal    524   14.5 -50    83    19.3  112.
+4 ddI        561   20   -50    96    26.9  115.
+
+	Kruskal-Wallis rank sum test
+
+data:  delta_cd4 by trt
+Kruskal-Wallis chi-squared = 94.24, df = 3, p-value < 2.2e-16
+
+                               H df      p epsilon2 效果量
+Kruskal-Wallis chi-squared 94.24  3 < .001    0.043     小
+        .y.  group1  group2  n1  n2  statistic            p        p.adj
+1 delta_cd4     ZDV ZDV+ddI 532 522  9.6179693 6.714356e-22 4.028614e-21
+2 delta_cd4     ZDV ZDV+Zal 532 524  5.1493252 2.614253e-07 1.568552e-06
+3 delta_cd4     ZDV     ddI 532 561  5.9866215 2.142446e-09 1.285467e-08
+4 delta_cd4 ZDV+ddI ZDV+Zal 522 524 -4.4567891 8.319638e-06 4.991783e-05
+5 delta_cd4 ZDV+ddI     ddI 522 561 -3.7860975 1.530316e-04 9.181898e-04
+6 delta_cd4 ZDV+Zal     ddI 524 561  0.7466366 4.552830e-01 1.000000e+00
+  p.adj.signif
+1         ****
+2         ****
+3         ****
+4         ****
+5          ***
+6           ns

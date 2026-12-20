@@ -66,9 +66,30 @@
 - 兩個獨立組及成對差值皆拒絕常態假設。依教材以各組至少 532 人及 2,139 組完整配對的大樣本近似推論平均差。Welch 平均差（僅用 ZDV 減其他療法）約 −46.81 cells/mm³，95% CI [−60.08, −33.54]，|d| = .327。成對差（追蹤減基線）為 20.81 cells/mm³，95% CI [15.62, 25.99]，d = .170，低於 .20 的小效果門檻。
 - 已驗證網站 W06 的兩張 300 dpi PNG、五組 HTML／CSV 表格及完整 Factor 折疊程式。R 腳本及原始輸出保存於 `results/W06/`。Phase 3 的三週均以 R 4.6.1 執行，保留 W01～W03 及原始 CSV。
 
+## Phase 4｜W07 單因子變異數分析
+
+- 四個 `trt`（治療組別）比較第 20 ± 5 週 CD4 減基線 CD4 的個人變化量。各組逾 500 人，SD 約 104.70 至 144.28，Levene p < .001。依 [W07 教材](https://drjackchang.github.io/advstat/week07.html) 的異方差路徑採 Welch ANOVA 與 Games–Howell，省略等方差路徑的 Tukey 與標準 ANOVA η²。
+- Welch F(3, 1176.6) = 31.834，p < .001。ZDV+ddI 與 ZDV 的平均差為 71.51 cells/mm³，95% CI [51.50, 91.53]。已驗證網站兩張 PNG、五組表格及 Factor 程式。成果與原始 R 輸出在 `results/W07/`。
+
+## Phase 4｜W08 無母數檢定
+
+- 依 [W08 教材](https://drjackchang.github.io/advstat/week08.html) 完成 Mann–Whitney U、Wilcoxon 符號秩、Kruskal–Wallis 及 Dunn–Bonferroni。獨立組按分布秩次解讀，配對差中央近似對稱但正側尾端較長，因此符號秩作敏感性參考。兩時點分布用實測資料及共用分箱。
+- 兩類追蹤 CD4 的 W = 353,110，配對 V = 1,325,097，四組變化量 H(3) = 94.240，三者 p < .001。已驗證網站三張 PNG、六組表格與 Factor 程式；R 原始成果保存於 `results/W08/`。
+
+## Phase 4｜W09 線性與階層回歸
+
+- 依 [W09 教材](https://drjackchang.github.io/advstat/week09.html)，以追蹤 CD4 為反應，依序完成簡單及多元線性回歸、VIF、四格診斷與階層回歸。基線 CD4、年齡、體重及治療類型是預測變項。多元 R² = .363，階層模型加入基線 CD4 的 ΔR² = .338，加入治療類型後再增 .022。
+- VIF 約 1.00–1.02。殘差圖有右尾偏離與尺度增加，常規標準誤與 F 檢定作探索性解讀。未更換模型或新增修正方法。已驗證網站兩張 PNG、六組表格與 Factor 程式；R 原始成果保存於 `results/W09/`。
+
+## Phase 4｜W10 二元羅吉斯回歸
+
+- 依 [W10 教材](https://drjackchang.github.io/advstat/week10.html)，以 `label`（研究終點事件指標）明確轉為 0／1。預測變項為基線 CD4、年齡、體重、治療類型。521 人觀察到複合研究終點。其他療法相對僅 ZDV 的調整 OR = .496，95% CI [.397, .620]。
+- Hosmer–Lemeshow p = .193，Nagelkerke R² = .086。樣本內 AUC = .662，95% CI [.635, .689]，未達教材 .70 的尚可判別門檻。模型未處理追蹤長度或設限時間，沒有外部驗證，也未另驗證各連續項的 logit 線性。
+- 已驗證網站兩張 300 dpi PNG、四組 HTML／CSV 表格與 Factor 程式。R 腳本、原始輸出及圖表保存於 `results/W10/`。W07～W10 已完成，W01～W06 與原始 CSV 保留。
+
 ## 後續工作
 
-1. 依指令逐週核對 W07～W10 教材、執行 R、保存成果並整合網站。
+1. 等待最終稽核指令。
 2. W01 展示碼的 `read.csv()`、舊 CSV 路徑及舊版 Factor 標籤待獲准調整，保留原有資料匯入與比對紀錄。
 3. 確認資料集授權後再決定是否公開原始 CSV。
 

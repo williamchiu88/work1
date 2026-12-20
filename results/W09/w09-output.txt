@@ -1,0 +1,80 @@
+R version 4.6.1 (2026-06-24 ucrt)
+tidyverse 2.0.0
+gt 1.3.0
+car 3.1.5
+lm.beta 1.7.3
+資料維度：2139 × 24
+Factor：15，數值型：9，缺失值：0
+
+Call:
+lm(formula = cd420 ~ cd40, data = hiv)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-482.28  -76.36  -12.49   62.84  807.35 
+
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 121.80589    7.92824   15.36   <2e-16 ***
+cd40          0.71184    0.02143   33.22   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 117.5 on 2137 degrees of freedom
+Multiple R-squared:  0.3406,	Adjusted R-squared:  0.3403 
+F-statistic:  1104 on 1 and 2137 DF,  p-value: < 2.2e-16
+
+
+Call:
+lm(formula = cd420 ~ cd40 + age + wtkg + treat, data = hiv)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-494.09  -74.80  -10.53   61.29  795.48 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)   90.15041   18.78477   4.799  1.7e-06 ***
+cd40           0.71274    0.02111  33.757  < 2e-16 ***
+age           -0.36732    0.28983  -1.267    0.205    
+wtkg           0.09446    0.19044   0.496    0.620    
+treat其他療法 49.50434    5.78543   8.557  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 115.6 on 2134 degrees of freedom
+Multiple R-squared:  0.3629,	Adjusted R-squared:  0.3617 
+F-statistic: 303.8 on 4 and 2134 DF,  p-value: < 2.2e-16
+
+    cd40      age     wtkg    treat 
+1.003540 1.020129 1.021473 1.001832 
+
+殘差摘要與 Cook 距離最大值
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+-494.09  -74.80  -10.53    0.00   61.29  795.48 
+[1] 0.06983905
+Analysis of Variance Table
+
+Model 1: cd420 ~ age + wtkg
+Model 2: cd420 ~ age + wtkg + cd40
+Model 3: cd420 ~ age + wtkg + cd40 + treat
+  Res.Df      RSS Df Sum of Sq        F    Pr(>F)    
+1   2136 44604763                                    
+2   2135 29473910  1  15130853 1133.107 < 2.2e-16 ***
+3   2134 28496204  1    977706   73.218 < 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+              Block       變項    R2 Adj_R2 Delta_R2 F_change p_change
+1 Block 1：基線背景 年齡、體重 0.003  0.002       NA       NA     <NA>
+2 Block 2：基線免疫   基線 CD4 0.341  0.340    0.338 1133.107   < .001
+3 Block 3：治療類型   治療類型 0.363  0.362    0.022   73.218   < .001
+                                變項 B1_beta  B1_p B2_beta   B2_p B3_beta
+age.age                     基線年齡  -0.048 0.028  -0.021  0.233  -0.022
+wtkg.wtkg                   基線體重   0.027 0.210   0.003  0.884   0.009
+cd40                        基線 CD4      NA    NA   0.583 < .001   0.584
+treat其他療法 其他療法（相對僅 ZDV）      NA    NA      NA   <NA>   0.148
+                B3_p
+age.age        0.205
+wtkg.wtkg       0.62
+cd40          < .001
+treat其他療法 < .001

@@ -1,0 +1,60 @@
+R version 4.6.1 (2026-06-24 ucrt)
+tidyverse 2.0.0
+gt 1.3.0
+pROC 1.19.1
+ResourceSelection 0.3.6
+原始資料維度：2139 × 24
+Factor：15，數值型：10，缺失值：0
+          
+              0    1
+  僅ZDV     351  181
+  其他療法 1267  340
+
+Call:
+glm(formula = event01 ~ cd40 + age + wtkg + treat, family = binomial(link = "logit"), 
+    data = hiv)
+
+Coefficients:
+                Estimate Std. Error z value Pr(>|z|)    
+(Intercept)    0.0607138  0.3925451   0.155  0.87708    
+cd40          -0.0042547  0.0004969  -8.563  < 2e-16 ***
+age            0.0171696  0.0059173   2.902  0.00371 ** 
+wtkg           0.0017255  0.0039649   0.435  0.66342    
+treat其他療法 -0.7012433  0.1132015  -6.195 5.84e-10 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 2375.0  on 2138  degrees of freedom
+Residual deviance: 2248.6  on 2134  degrees of freedom
+AIC: 2258.6
+
+Number of Fisher Scoring iterations: 4
+
+                     2.5 %       97.5 %
+(Intercept)   -0.708219856  0.831227594
+cd40          -0.005241236 -0.003292845
+age            0.005542789  0.028754027
+wtkg          -0.006088549  0.009464179
+treat其他療法 -0.922670346 -0.478715179
+
+	Hosmer and Lemeshow goodness of fit (GOF) test
+
+data:  hiv$event01, fitted(logit_model)
+X-squared = 11.164, df = 8, p-value = 0.1926
+
+                指標     數值                             說明
+1                AIC 2258.600           越小越好，用於模型比較
+2      Nagelkerke R²    0.086         類 R²，模型解釋力（0–1）
+3 Hosmer-Lemeshow χ²   11.164                 適配度檢定統計量
+4  Hosmer-Lemeshow p    0.193 p > .05 表示未拒絕校準的虛無假設
+
+Call:
+roc.default(response = hiv$event01, predictor = fitted(logit_model),     levels = c(0, 1), direction = "<", quiet = TRUE)
+
+Data: fitted(logit_model) in 1618 controls (hiv$event01 0) < 521 cases (hiv$event01 1).
+Area under the curve: 0.6622
+95% CI: 0.6351-0.6894 (DeLong)
+預測機率範圍：
+[1] 0.006407796 0.634258359

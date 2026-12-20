@@ -1,0 +1,7 @@
+"group1","group2","statistic","p.adj","p.adj.signif"
+"ZDV","ZDV+ddI",9.618,"< .001","****"
+"ZDV","ZDV+Zal",5.149,"< .001","****"
+"ZDV","ddI",5.987,"< .001","****"
+"ZDV+ddI","ZDV+Zal",-4.457,"< .001","****"
+"ZDV+ddI","ddI",-3.786,"< .001","***"
+"ZDV+Zal","ddI",0.747,"1","ns"
