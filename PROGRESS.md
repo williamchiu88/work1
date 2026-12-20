@@ -1,0 +1,46 @@
+# 專案進度
+
+## Phase 1｜專案初始化
+
+| 項目 | 檢查結果 |
+| --- | --- |
+| 既有檔案 | 根目錄原有 `work1.htm` 和 `hiv.csv`。網站副檔名為 `.htm`。 |
+| 資料 | Rscript 將 CSV 讀為 `hiv`，確認 2,139 筆、24 欄。欄位依原始順序列於下方。 |
+| R 環境 | Windows x64 的 R 4.6.1。以完整路徑實測 `R.exe` 可執行 R 指令、`Rscript.exe` 可讀取 CSV。兩者位於 `C:/Program Files/R/R-4.6.1/bin/`，目前未在 PATH 中，PowerShell 的 `R` 會解析為別名。啟動時出現 `C.UTF-8` locale 警告，本次指令均成功。 |
+| 教材 | 課程首頁「進階應用統計學」回傳 HTTP 200。各週教材留待對應階段逐週核對。[課程首頁](https://drjackchang.github.io/advstat/) |
+| 網站 | 單檔 HTML 內嵌 CSS、JavaScript 與週別內容 JSON，設有首頁、資料譯碼簿、W01～W10 導覽、程式碼折疊、瀏覽器儲存與匯出功能。W01 已標記完成，內容包括環境與匯入說明、資料結構、Kaggle 與 UCI 比對紀錄、欄位定義及 Factor 轉換。W02～W10 已有主題與研究問題，多數區塊待填。 |
+| Git | 目前目錄及其上層未偵測到 Git 儲存庫，無法查看分支或遠端。 |
+
+**CSV 欄位**
+
+`time`, `trt`, `age`, `wtkg`, `hemo`, `homo`, `drugs`, `karnof`, `oprior`, `z30`, `zprior`, `preanti`, `race`, `gender`, `str2`, `strat`, `symptom`, `treat`, `offtrt`, `cd40`, `cd420`, `cd80`, `cd820`, `label`
+
+本階段僅新增 `AGENTS.md` 與 `PROGRESS.md`。原始 CSV 與網站未修改，未執行 W02～W10 分析或 Git push。
+
+## Phase 2｜W02 描述統計已完成
+
+- 已核對 [W02 完整教材](https://drjackchang.github.io/advstat/week02.html)。依 R 實作順序呈現連續變項描述統計、治療組別的基線 CD4 統計、先前治療經驗次數分布，再依序繪製直方圖、盒鬚圖及長條圖，最後用 2×2 次數表計算停止指定治療比例及相對危險性（RR）。使用 `tidyverse`、`gt`、`psych`，另以 `ragg` 輸出 PNG。
+- `analysis/00_preprocessing.R` 確認轉換後為 2,139 筆、24 欄、15 個 Factor、9 個數值型變項，缺失值維持為 0。W01 的 Factor 程式保留數值代碼層級，未指定 `labels`。W02 起使用指定中文標籤，例如治療代碼 2 採 `ZDV+Zal`（W01 譯碼簿為 `ZDV + ddC`），`label` 採「未觀察到事件／發生研究終點事件」（W01 譯碼簿為「設限／事件發生」）。原始層級及終點定義一致。
+- R 結果顯示基線 CD4 中位數為 340.00 cells/mm³（Q1–Q3 為 263.50–423.00）。全體 776/2,139 人停止指定治療（36.3%），有治療史與無治療史組的比例分別為 35.2% 和 37.8%，未調整 RR 為 0.93。整體以試驗期間停止指定治療的事件比例呈現。樣本無法估計一般族群 HIV 盛行率，OR 保留為教材理論範圍。
+- 從根目錄執行 `& 'C:/Program Files/R/R-4.6.1/bin/Rscript.exe' --vanilla analysis/w02.R`。本機分析套件缺少的 `stringi` 已安裝，並以 Windows UTF-8 locale 讀取中文程式碼及生成成果。
+- `results/W02/` 保留兩支 R 原始腳本、四組 HTML／CSV 表格、三張 300 dpi PNG 和 `w02-output.txt`。W02 的研究問題、折疊程式碼、圖表與繁體中文解釋已整合到 `work1.htm`。網站使用相對路徑引用 R 圖表，已於瀏覽器檢查顯示、展開／收合及 CSV 存取。
+- 已核對 W01 及 W03～W10 內建內容均與修改前一致，`hiv.csv` 的 SHA-256 雜湊值一致。未執行 W03～W10 或 Git push。
+
+## GitHub 首次同步與部署
+
+- 本機 `main` 追蹤 `origin/main`。首次同步以遠端既有提交 `3f37cd3` 為基礎，保留完整歷史。Git Credential Manager 已確認 `williamchiu88` 對 [儲存庫](https://github.com/williamchiu88/work1) 有推送權限。
+- 遠端的 `index.html` 與 W02 更新前的本機網站逐位元組一致。新入口保留 W01 與 W03～W10 的既有週別內容，加入已完成的 W02 及其圖表顯示功能。沿用先前產出的 R 成果。
+- Pages 沿用既有 `main` 根目錄設定。從 `index.html` 使用 `results/W02/` 的相對路徑載入 PNG、HTML 表格和統計 CSV。原始 `hiv.csv` 與部署前的 `work1.htm` 副本留在本機，由 `.gitignore` 排除。
+- 部署流程依序為 fetch、核對遠端與本機差異、驗證相對路徑並檢查暫存清單、commit、正常推送 `main`，最後核對 Pages 工作流程與 [正式網站](https://williamchiu88.github.io/work1/)。
+
+## 後續工作
+
+1. 依指令逐週核對 W03～W10 教材、執行 R、保存成果並整合網站。
+2. W01 展示碼的 `read.csv()`、舊 CSV 路徑及舊版 Factor 標籤待獲准調整，保留原有資料匯入與比對紀錄。
+3. 確認資料集授權後再決定是否公開原始 CSV。
+
+## 最小改動結構
+
+- 保留根目錄的本機副本 `work1.htm` 與原始 `hiv.csv`。
+- 分析腳本置於 `analysis/`，從專案根目錄執行並保存成果到 `results/WXX/`。
+- 正式入口為根目錄的 `index.html`，直接引用同一目錄下的 `results/WXX/`。

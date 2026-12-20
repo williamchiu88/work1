@@ -1,0 +1,30 @@
+# 本機原始資料與部署前的網站副本
+hiv.csv
+AIDS_ClinicalTrial_GroupStudy175.csv
+/work1.htm
+
+# 個人環境與憑證
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rprofile
+.vscode/
+.idea/
+.env
+.env.*
+.git-credentials
+.netrc
+*.pem
+*.pfx
+*.key
+*.ppk
+
+# 暫存及作業系統檔案
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
