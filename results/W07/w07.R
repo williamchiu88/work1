@@ -181,18 +181,34 @@ table3 <- table3_data |>
 # 表4
 welch_result <- oneway.test(delta_cd4 ~ trt, data = hiv, var.equal = FALSE)
 
+# 依教材以平方和計算描述性 eta squared
+aov_result  <- aov(delta_cd4 ~ trt, data = hiv)
+aov_summary <- summary(aov_result)
+
+ss_between <- aov_summary[[1]]$`Sum Sq`[1]
+ss_within  <- aov_summary[[1]]$`Sum Sq`[2]
+ss_total   <- ss_between + ss_within
+eta2 <- ss_between / ss_total
+
 table4_data <- data.frame(
   方法 = "Welch ANOVA",
   F = round(welch_result$statistic, 3),
   df1 = unname(welch_result$parameter[1]),
   df2 = round(welch_result$parameter[2], 2),
+  eta2 = round(eta2, 3),
   p = ifelse(welch_result$p.value < .001, "< .001", round(welch_result$p.value, 3))
 )
 
 table4 <- table4_data |>
   gt() |>
   tab_header(title = "表4. Welch 單因子 ANOVA") |>
-  tab_source_note(source_note = "註. Welch 法容許組別變異數不同。") |>
+  tab_source_note(
+    source_note = paste0(
+      "註. F 與自由度來自 Welch ANOVA；",
+      "η² = 組間平方和／總平方和，另作樣本的描述性效果量。"
+    )
+  ) |>
+  cols_label(eta2 = "η²") |>
   tab_style(
     style     = cell_text(weight = "bold"),
     locations = cells_column_labels()
@@ -325,6 +341,12 @@ writeLines(enc2utf8(capture.output({
   print(sw_results)
   print(levene_result)
   print(welch_result)
+  cat("描述性平方和與 eta squared\n")
+  cat("ss_between = ", format(ss_between, digits = 12), "\n", sep = "")
+  cat("ss_within = ", format(ss_within, digits = 12), "\n", sep = "")
+  cat("ss_total = ", format(ss_total, digits = 12), "\n", sep = "")
+  cat("eta2 = ", format(eta2, digits = 12), "\n", sep = "")
+  print(table4_data)
   print(as.data.frame(gh_result))
 })), "results/W07/w07-output.txt", useBytes = TRUE)
 

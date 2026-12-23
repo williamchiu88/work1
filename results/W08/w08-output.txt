@@ -16,8 +16,8 @@ data:  cd420 by treat
 W = 353110, p-value = 1.727e-09
 alternative hypothesis: true location shift is not equal to 0
 
-                比較      W     Z      p    r 效果量
-W 僅 ZDV vs 其他療法 353110 6.022 < .001 0.13     小
+                比較      W      Z      p    r 效果量
+W 僅 ZDV vs 其他療法 353110 -6.022 < .001 0.13     小
     5%    25%    50%    75%    95% 
 -160.1  -53.0   13.0   89.0  223.1 
 非零配對差值數： 2120 
@@ -28,8 +28,8 @@ data:  hiv$cd420 and hiv$cd40
 V = 1325097, p-value = 1.007e-12
 alternative hypothesis: true location shift is not equal to 0
 
-                比較       V     Z      p     r 效果量
-V 第20 ± 5週 vs 基線 1325097 7.129 < .001 0.155     小
+                比較       V      Z      p     r 效果量
+V 第20 ± 5週 vs 基線 1325097 -7.129 < .001 0.154     小
 # A tibble: 4 × 7
   治療組別     n Median    Q1    Q3  Mean    SD
   <fct>    <int>  <dbl> <dbl> <dbl> <dbl> <dbl>

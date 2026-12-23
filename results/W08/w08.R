@@ -98,7 +98,7 @@ mw_result <- wilcox.test(cd420 ~ treat,
                           correct = TRUE)
 
 # 效果量 r = Z / sqrt(N)
-z_val <- abs(qnorm(mw_result$p.value / 2))
+z_val <- qnorm(mw_result$p.value / 2)
 r_val <- abs(z_val) / sqrt(nrow(hiv))
 
 table2_data <- data.frame(
@@ -124,11 +124,11 @@ table2 <- table2_data |>
   tab_source_note(
     source_note = paste0(
       "註. W = Wilcoxon 統計量（即 Mann-Whitney U）；",
-      "r = Z / √N 效果量。N = 2,139。"
+      "r = |Z| / √N；依教材由雙尾 p 值反推 Z，符號不表示差異方向。N = 2,139。"
     )
   ) |>
   cols_label(
-    比較 = "比較", W = "W", Z = "|Z|",
+    比較 = "比較", W = "W", Z = "Z",
     p = "p", r = "r", 效果量 = "效果量"
   ) |>
   cols_align(align = "center",
@@ -191,8 +191,8 @@ wx_result <- wilcox.test(hiv$cd420, hiv$cd40,
                           exact   = FALSE,
                           correct = TRUE)
 
-z_wx  <- abs(qnorm(wx_result$p.value / 2))
-r_wx  <- abs(z_wx) / sqrt(sum(pair_diff != 0))
+z_wx  <- qnorm(wx_result$p.value / 2)
+r_wx  <- abs(z_wx) / sqrt(nrow(hiv))
 
 table3_data <- data.frame(
   比較     = "第20 ± 5週 vs 基線",
@@ -218,11 +218,11 @@ table3 <- table3_data |>
   tab_source_note(
     source_note = paste0(
       "註. V = Wilcoxon Signed-Rank 統計量；",
-      "r = |Z| / √非零差值對數。總配對數 = 2,139。"
+      "r = |Z| / √N；N 為完整配對數 2,139，沿用教材。Z 的符號不表示差異方向。"
     )
   ) |>
   cols_label(
-    比較 = "比較", V = "V", Z = "|Z|",
+    比較 = "比較", V = "V", Z = "Z",
     p = "p", r = "r", 效果量 = "效果量"
   ) |>
   cols_align(align = "center",

@@ -30,6 +30,13 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 data:  delta_cd4 and trt
 F = 31.834, num df = 3.0, denom df = 1176.6, p-value < 2.2e-16
 
+描述性平方和與 eta squared
+ss_between = 1375624.4343
+ss_within = 30613936.0491
+ss_total = 31989560.4834
+eta2 = 0.0430022924201
+         方法      F df1     df2  eta2      p
+F Welch ANOVA 31.834   3 1176.56 0.043 < .001
         .y.  group1  group2   estimate  conf.low  conf.high        p.adj
 1 delta_cd4     ZDV ZDV+ddI  71.514065  51.49947  91.528658 0.000000e+00
 2 delta_cd4     ZDV ZDV+Zal  36.329148  19.12630  53.531994 4.099448e-07
