@@ -6,16 +6,21 @@
 .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top-actions button[hidden],.editor-only[hidden]{display:none!important}.top-actions .primary{background:#e3f3ee;color:#173b3b;border-color:#e3f3ee;font-weight:650}.editor-status{font-size:13px;color:#d5eae3;margin:4px 0 10px}.editor-only{display:none}.editing .editor-only{display:flex}.editing .editor-status{display:block}.editing [contenteditable=true]{outline:1px dashed #7aa69c;outline-offset:3px;border-radius:3px;min-height:1.2em;cursor:text}.editing [contenteditable=true]:focus{outline:2px solid #278979;background:#f4fbf7;color:#203236}.editing .top [contenteditable=true]:focus{color:#203236}.blocktools,.sectiontools,.addtools{flex-wrap:wrap;gap:5px;align-items:center;background:#f1f6f3;border:1px solid #dce6e3;border-radius:6px;padding:6px;line-height:1.5;margin:12px 0 8px}.blocktools{border-left:3px solid #9dbbb0}.blocktools button,.sectiontools button,.addtools button{border:1px solid #c0d5cb;border-radius:5px;background:white;color:#234b40;padding:4px 9px;font-size:12px;line-height:1.5}.blocktools button:hover,.sectiontools button:hover,.addtools button:hover{background:#e2f0e8}.blocktools button.danger,.sectiontools button.danger{color:#a23535}.blocktools span,.addtools span,.sectiontools span{font-size:12px;color:#506762;margin-right:4px}.editing .section{position:relative}.editing main>.section{border:1px solid #9dbbb0}.editor-code{margin:15px 0;border:1px solid #dce6e3;border-radius:6px;padding:10px 14px}.editor-code pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102c35;color:#edf5f2;border-radius:5px;padding:12px;font-size:13px;line-height:1.5;tab-size:2}.editor-code pre[contenteditable=true]:focus{background:#102c35;color:#edf5f2}.editing figure img:not([src]),.editing figure img[src=""]{display:none}.new-section{margin:15px 0;background:#e8f3ec;border:1px dashed #84ae9a;border-radius:6px;padding:14px;justify-content:center}.new-section button{background:#12665f;color:white;border:0;border-radius:5px;padding:8px 18px}.editing .figs{display:block}@media print{.editor-only,.top-actions,.editor-status{display:none!important}[contenteditable=true]{outline:none!important}}
 </style><style>.editor-code[open]>summary{margin-bottom:8px}.editor-code pre{max-height:430px;overflow:auto}.editor-code figure img{max-height:none}.figs figure{align-self:start}.side a{font-size:13px}.top-inner{padding-bottom:34px}.section h3{border-top:1px solid var(--line);padding-top:18px}.section h3:first-of-type{border-top:0;padding-top:0}.editor-code summary:hover{color:#184f46}.section .source a{word-break:break-word}.top h1{font-size:clamp(30px,4vw,46px)}@media print{.editor-code[open]{display:block}.editor-code[open] pre{max-height:none;white-space:pre-wrap}}</style><style>.copy-r{display:block;margin:8px 0 0 auto;font:inherit;font-size:12px;color:#12665f;border:1px solid #b5cfc6;background:#fff;border-radius:4px;padding:4px 9px;cursor:pointer}.copy-r:hover{background:#e5f1eb}@media print{.copy-r{display:none}}</style></head>
 <body><header class="top"><div class="top-inner"><div class="topbar"><a href="course.html">完整十週原始作業 →</a><div class="top-actions"><button id="report-edit" class="primary" type="button">編輯模式</button><button id="report-export" type="button" hidden>匯出 HTML</button><button id="report-reset" type="button" hidden>還原</button><button onclick="window.print()">列印／另存 PDF</button></div></div><p id="report-status" class="editor-status" hidden></p><p class="course">進階統計學期末報告</p><h1>HIV 治療方式、CD4 變化與研究終點事件之關聯</h1><p class="subtitle">ACTG 175 公開資料｜W01–W10 進階統計學應用與 R 實作</p></div></header>
-<div class="layout"><nav class="side" aria-label="報告目錄"><strong>報告目錄</strong><a href="#data">W01 資料與前處理</a><a href="#describe">W02 描述統計</a><a href="#visual">W03 視覺化</a><a href="#distribution">W04–W05 分布與相關</a><a href="#comparison">W06–W08 群組差異</a><a href="#regression">W09–W10 回歸分析</a></nav><main><section class="section" id="data"><h2>一、研究資料與前處理｜W01</h2><p><strong>我想知道什麼？</strong>不同治療方式與 CD4 細胞數變化、研究終點事件有什麼關聯？本報告使用 ACTG 175 公開資料，CD4 作為免疫狀態的觀察指標。</p><div class="metrics"><div class="metric"><b>2,139</b><span>受試者</span></div><div class="metric"><b>24</b><span>原始欄位</span></div><div class="metric"><b>4</b><span>治療組別</span></div><div class="metric"><b>521</b><span>觀察到研究終點事件</span></div></div><p>研究主要想了解三件事：治療前後 CD4 是否改變、不同治療組有何差異，以及哪些因素與追蹤 CD4 和研究終點事件有關。</p><div class="tablewrap"><table><caption>主要研究變項</caption><thead><tr><th>R 變項</th><th>中文意義</th><th>資料型態</th></tr></thead><tbody><tr><td>trt</td><td>四種治療組別</td><td>類別</td></tr><tr><td>treat</td><td>僅 ZDV／其他療法</td><td>類別</td></tr><tr><td>cd40</td><td>基線 CD4 細胞數</td><td>離散計數</td></tr><tr><td>cd420</td><td>第 20 ± 5 週 CD4 細胞數</td><td>離散計數</td></tr><tr><td>age / wtkg</td><td>基線年齡／體重</td><td>連續數值</td></tr><tr><td>str2 / strat</td><td>先前治療史／經驗分層</td><td>類別</td></tr><tr><td>offtrt</td><td>是否停止指定治療</td><td>類別</td></tr><tr><td>label</td><td>是否觀察到研究終點</td><td>二元類別</td></tr></tbody></table></div><p>研究終點包含 CD4 細胞數下降至少 50%、病情進展至 AIDS 或死亡任一情形。未觀察到事件不代表此後永遠不會發生。</p><p class="method"><strong>為什麼選擇這個統計方法？</strong>先用 dim()、str()、summary() 和遺漏值檢查認識資料，再依欄位意義轉換類別標籤，作為後續分組分析的基礎。</p><details class="editor-code"><summary>W01｜資料檢查 R 程式碼</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>dim(hiv)
+<div class="layout"><nav class="side" aria-label="報告目錄"><strong>報告目錄</strong><a href="#data">W01 資料與前處理</a><a href="#describe">W02 描述統計</a><a href="#visual">W03 視覺化</a><a href="#distribution">W04–W05 分布與相關</a><a href="#comparison">W06–W08 群組差異</a><a href="#regression">W09–W10 回歸分析</a></nav><main><section class="section" id="data"><h2>一、研究資料與前處理｜W01</h2><p><strong>我想知道什麼？</strong>這份報告使用 ACTG 175 公開的 HIV 臨床試驗資料，想了解三件事：大家治療前後的 CD4 細胞數（用來代表免疫狀態）有沒有改變？不同治療組之間差多少？以及哪些條件和追蹤 CD4 或研究終點事件有關？</p><div class="metrics"><div class="metric"><b>2,139</b><span>受試者</span></div><div class="metric"><b>24</b><span>原始欄位</span></div><div class="metric"><b>4</b><span>治療組別</span></div><div class="metric"><b>521</b><span>觀察到研究終點事件</span></div></div><div class="tablewrap"><table><caption>主要研究變項</caption><thead><tr><th>R 變項</th><th>中文意義</th><th>資料型態</th></tr></thead><tbody><tr><td>trt</td><td>四種治療組別（ZDV、ZDV+ddI、ZDV+Zal、ddI）</td><td>類別</td></tr><tr><td>treat</td><td>兩大治療類型（僅 ZDV／其他療法）</td><td>類別</td></tr><tr><td>cd40</td><td>基線 CD4 細胞數（治療前）</td><td>離散計數</td></tr><tr><td>cd420</td><td>第 20 ± 5 週 CD4 細胞數（追蹤後）</td><td>離散計數</td></tr><tr><td>age / wtkg</td><td>基線年齡／基線體重</td><td>連續數值</td></tr><tr><td>str2 / strat</td><td>先前是否有治療史／治療經驗長短</td><td>類別</td></tr><tr><td>offtrt</td><td>是否曾停止指定治療</td><td>類別</td></tr><tr><td>label</td><td>是否觀察到研究終點事件</td><td>二元類別</td></tr></tbody></table></div><p>這裡的 <code>label</code>（研究終點事件指標）是指受試者在研究期間出現「CD4 下降至少 50%、病情進展到 AIDS 或死亡」其中任何一種情況；「未觀察到事件」只是研究結束前沒看到，不代表之後永遠不會發生。</p><p class="method"><strong>為什麼要做這一步？</strong>拿到一份新資料不能直接跑統計，要先檢查有幾筆資料、有沒有缺漏，並把原本用 0、1、2、3 記的類別欄位轉成看得懂的中文標籤（Factor），這樣 R 才不會把「治療組別代碼」誤當成可以加減平均的數字。</p><details class="editor-code"><summary>W01｜資料檢查 R 程式碼</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 先看一下資料有幾筆、幾欄，以及前 6 筆長什麼樣子
+dim(hiv)
 head(hiv)
+
+# 檢查每個欄位的型態，還有數值的基本範圍
 str(hiv)
 summary(hiv)
 
+# 數一下四種治療組各有幾人，並檢查有沒有漏掉的空值（缺失值）
 table(hiv$trt)
 colSums(is.na(hiv))
-sum(is.na(hiv))</code></pre></details><details class="editor-code"><summary>完整 Factor 轉換（15 個類別變項）</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>missing_before &lt;- is.na(hiv)
+sum(is.na(hiv))</code></pre></details><details class="editor-code"><summary>完整 Factor 轉換（15 個類別變項）</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 先記下轉換前的空值位置，用來確認轉換後沒有弄出新的空值
+missing_before &lt;- is.na(hiv)
 
-# 共用 Factor 轉換
+# 把原本用數字代碼（0、1、2、3）記的 15 個類別欄位，逐一轉成看得懂的中文標籤（Factor）
 hiv$trt     &lt;- factor(hiv$trt, levels = c(0, 1, 2, 3),
                       labels = c(&quot;ZDV&quot;, &quot;ZDV+ddI&quot;, &quot;ZDV+Zal&quot;, &quot;ddI&quot;))
 hiv$hemo    &lt;- factor(hiv$hemo, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
@@ -32,11 +37,11 @@ hiv$strat   &lt;- factor(hiv$strat, levels = c(1, 2, 3),
 hiv$symptom &lt;- factor(hiv$symptom, levels = c(0, 1), labels = c(&quot;無症狀&quot;, &quot;有症狀&quot;))
 hiv$treat   &lt;- factor(hiv$treat, levels = c(0, 1), labels = c(&quot;僅ZDV&quot;, &quot;其他療法&quot;))
 hiv$offtrt  &lt;- factor(hiv$offtrt, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
-# label 對應 UCI cid，記錄是否觀察到 ACTG 175 研究終點。
+# label 對應 UCI 的 cid，記錄受試者在研究期間有沒有發生惡化終點事件
 hiv$label   &lt;- factor(hiv$label, levels = c(0, 1),
                       labels = c(&quot;未觀察到事件&quot;, &quot;發生研究終點事件&quot;))
 
-# 檢查資料維度、型態及缺失值位置
+# 確認筆數、欄位數、15 個 Factor、9 個數值欄位都正確，而且沒有多出空值
 stopifnot(
   identical(dim(hiv), c(2139L, 24L)),
   sum(vapply(hiv, is.factor, logical(1))) == 15L,
@@ -45,18 +50,21 @@ stopifnot(
 )
 rm(missing_before)
 
+# 再用基本指令確認一下轉好的標籤和人數
 str(hiv)
 levels(hiv$trt)
 levels(hiv$gender)
 levels(hiv$label)
 table(hiv$trt)
-colSums(is.na(hiv))</code></pre></details><div class="note"><p><b>結果與解釋：</b>資料共 2,139 筆、24 欄，既有檢查無缺失值。透過 Factor 將類別編碼轉成有意義的中文標籤，以利後續分組與檢定。每一週開始前應由原始 CSV 重新匯入 hiv，再執行 Factor 轉換一次，避免重複轉換已標籤化的欄位。</p></div><p class="source"><a href="https://archive.ics.uci.edu/dataset/890/aids+clinical+trials+group+study+175">UCI 資料來源</a> · <a href="course.html">完整 W01 譯碼表及 Kaggle／UCI 核對</a> · <a href="https://drjackchang.github.io/advstat/week01.html">W01 教材</a> · <a href="results/W01/w01-output.txt">W01 檢查紀錄</a></p></section><section class="section" id="describe"><h2>二、描述統計與流行病學指標｜W02</h2><p><strong>我想知道什麼？</strong>受試者有哪些基本特徵？有無先前治療史的人，停止指定治療的比例是否不同？</p><p class="method"><strong>為什麼選擇這個統計方法？</strong>用描述統計整理年齡、體重和 CD4，以次數及百分比呈現先前治療經驗，再用未調整相對危險性（RR）比較兩組停止指定治療的比例。</p><details class="editor-code"><summary>W02｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>library(tidyverse)
+colSums(is.na(hiv))</code></pre></details><div class="note"><p><b>看到什麼結果？／結果代表什麼？</b>這份資料總共有 2,139 位受試者、24 個欄位，檢查後<b>沒有任何缺失值</b>，15 個類別欄位也全部轉成中文標籤（剩下 9 個是數值欄位）。每週開始重新跑 R 之前，都要先從原始 CSV 匯入 <code>hiv</code>，再轉一次 Factor，才不會把已經轉好文字的欄位重複轉壞。</p></div><p class="source"><a href="https://archive.ics.uci.edu/dataset/890/aids+clinical+trials+group+study+175">UCI 資料來源</a> · <a href="course.html">完整 W01 譯碼表及 Kaggle／UCI 核對</a> · <a href="https://drjackchang.github.io/advstat/week01.html">W01 教材</a> · <a href="results/W01/w01-output.txt">W01 檢查紀錄</a></p></section><section class="section" id="describe"><h2>二、描述統計與流行病學指標｜W02</h2><p><strong>我想知道什麼？</strong>這些受試者原本大概幾歲、多重、免疫力（CD4）狀況怎麼樣？另外，以前有沒有接受過治療的人，後來「停止指定治療」的比例有沒有差別？</p><p class="method"><strong>為什麼要選這個方法？</strong>做任何進階分析前，都要先用描述統計看看資料的基本長相。像年齡（<code>age</code>）、體重（<code>wtkg</code>）和 CD4（<code>cd40</code>、<code>cd420</code>）這類數字，適合看平均數、標準差和中位數；先前治療經驗（<code>strat</code>）是類別，適合算人數和百分比；至於比較「有治療史」和「沒治療史」兩組誰比較容易停止指定治療（<code>offtrt</code>），就可以用相對危險性（RR）把兩組比例相除來比較。</p><details class="editor-code"><summary>W02｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 載入這週整理資料、做表格、算描述統計會用到的三個套件
+library(tidyverse)
 library(gt)
 library(psych)
 
+# 先記下轉換前的空值位置，確保轉換後沒有多出新的空值
 missing_before &lt;- is.na(hiv)
 
-# 共用 Factor 轉換
+# 把原本用數字記的 15 個類別欄位轉成中文標籤（Factor），後面分組畫圖才不會把代碼當成數字算
 hiv$trt     &lt;- factor(hiv$trt, levels = c(0, 1, 2, 3),
                       labels = c(&quot;ZDV&quot;, &quot;ZDV+ddI&quot;, &quot;ZDV+Zal&quot;, &quot;ddI&quot;))
 hiv$hemo    &lt;- factor(hiv$hemo, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
@@ -73,25 +81,28 @@ hiv$strat   &lt;- factor(hiv$strat, levels = c(1, 2, 3),
 hiv$symptom &lt;- factor(hiv$symptom, levels = c(0, 1), labels = c(&quot;無症狀&quot;, &quot;有症狀&quot;))
 hiv$treat   &lt;- factor(hiv$treat, levels = c(0, 1), labels = c(&quot;僅ZDV&quot;, &quot;其他療法&quot;))
 hiv$offtrt  &lt;- factor(hiv$offtrt, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
-# label 對應 UCI cid，記錄是否觀察到 ACTG 175 研究終點。
+# label 對應 UCI 的 cid，記錄是否觀察到 ACTG 175 研究終點事件
 hiv$label   &lt;- factor(hiv$label, levels = c(0, 1),
                       labels = c(&quot;未觀察到事件&quot;, &quot;發生研究終點事件&quot;))
 
-# 檢查資料維度、型態及缺失值位置
+# 確認筆數、欄位數、Factor 個數、數值欄位個數與空值都正確
 stopifnot(
   identical(dim(hiv), c(2139L, 24L)),
   sum(vapply(hiv, is.factor, logical(1))) == 15L,
   sum(vapply(hiv, is.numeric, logical(1))) == 9L,
   identical(is.na(hiv), missing_before)
 )
-rm(missing_before)</code></pre></details><details class="editor-code"><summary>W02｜R 程式碼與完整圖表製作</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 表1
+rm(missing_before)</code></pre></details><details class="editor-code"><summary>W02｜R 程式碼與完整圖表製作</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 這裡延續上方剛載入的 tidyverse、gt、psych，以及轉好的 hiv 資料
+
+# 算出年齡、體重、基線與追蹤 CD4 的基本統計量（人數、平均、標準差、中位數等）
 desc_raw &lt;- describe(
   hiv |&gt; select(age, wtkg, cd40, cd420)
 )
 
+# 把剛剛算出來的統計結果整理成要放進表格的欄位
 table1_data &lt;- data.frame(
   變項     = c(&quot;基線年齡（歲）&quot;, &quot;基線體重（kg）&quot;,
-               &quot;基線 CD4（cells/mm³）&quot;, &quot;第20 ± 5週 CD4（cells/mm³）&quot;),
+               &quot;基線 CD4（cells/mm&#179;）&quot;, &quot;第20 &#177; 5週 CD4（cells/mm&#179;）&quot;),
   n        = as.integer(desc_raw$n),
   Mean     = round(desc_raw$mean, 2),
   SD       = round(desc_raw$sd, 2),
@@ -101,6 +112,7 @@ table1_data &lt;- data.frame(
   Skewness = round(desc_raw$skew, 2)
 )
 
+# 用 gt 把整理好的數字排成漂亮的表1（主要連續變項描述統計）
 table1 &lt;- table1_data |&gt;
   gt() |&gt;
   tab_header(
@@ -148,7 +160,7 @@ table1 &lt;- table1_data |&gt;
     heading.align                     = &quot;left&quot;
   )
 
-# 表2
+# 依照四種治療組別，分別算出大家一開始（基線）CD4 的平均數、中位數和四分位數
 table2_data &lt;- hiv |&gt;
   group_by(trt) |&gt;
   summarise(
@@ -162,6 +174,7 @@ table2_data &lt;- hiv |&gt;
   ) |&gt;
   rename(治療組別 = trt)
 
+# 用 gt 把各組基線 CD4 的結果排成表2
 table2 &lt;- table2_data |&gt;
   gt() |&gt;
   tab_header(
@@ -176,7 +189,7 @@ table2 &lt;- table2_data |&gt;
     columns = c(Q1, Q3)
   ) |&gt;
   tab_source_note(
-    source_note = &quot;註. 單位為 cells/mm³。Q1、Q3 分別是第25及第75百分位。&quot;
+    source_note = &quot;註. 單位為 cells/mm&#179;。Q1、Q3 分別是第25及第75百分位。&quot;
   ) |&gt;
   cols_align(align = &quot;center&quot;, columns = -治療組別) |&gt;
   cols_align(align = &quot;left&quot;,   columns = 治療組別) |&gt;
@@ -199,7 +212,7 @@ table2 &lt;- table2_data |&gt;
     heading.align                     = &quot;left&quot;
   )
 
-# 表3
+# 統計受試者在試驗前接受治療的時間分布，並算出百分比與累積百分比
 table3_data &lt;- hiv |&gt;
   count(strat) |&gt;
   mutate(
@@ -208,6 +221,7 @@ table3_data &lt;- hiv |&gt;
   ) |&gt;
   rename(先前治療經驗 = strat, 人數 = n)
 
+# 用 gt 把先前治療經驗分布排成表3
 table3 &lt;- table3_data |&gt;
   gt() |&gt;
   tab_header(
@@ -233,7 +247,7 @@ table3 &lt;- table3_data |&gt;
     heading.align                     = &quot;left&quot;
   )
 
-# 圖1
+# 畫圖1：基線 CD4 直方圖，並加上橘色平均數虛線和綠色中位數虛線方便比較
 figure1 &lt;- ggplot(hiv, aes(x = cd40)) +
   geom_histogram(bins = 20,
                  fill = &quot;#85B7EB&quot;,
@@ -260,7 +274,7 @@ figure1 &lt;- ggplot(hiv, aes(x = cd40)) +
            color = &quot;#1D9E75&quot;, size = 3.5, family = &quot;Microsoft JhengHei&quot;) +
   labs(
     title   = &quot;圖1. 基線 CD4 分布&quot;,
-    x       = &quot;基線 CD4（cells/mm³）&quot;,
+    x       = &quot;基線 CD4（cells/mm&#179;）&quot;,
     y       = &quot;人數（人）&quot;,
     caption = &quot;註. 橘線標示平均數，綠線標示中位數。N = 2,139。&quot;
   ) +
@@ -271,7 +285,7 @@ figure1 &lt;- ggplot(hiv, aes(x = cd40)) +
                                 color = &quot;gray40&quot;)
   )
 
-# 圖2
+# 畫圖2：用盒鬚圖加上散點，一眼比較四種治療組一開始的 CD4 分布有沒有差不多
 figure2 &lt;- ggplot(hiv, aes(x = trt, y = cd40,
                             fill = trt)) +
   geom_boxplot(alpha = 0.6,
@@ -288,7 +302,7 @@ figure2 &lt;- ggplot(hiv, aes(x = trt, y = cd40,
   labs(
     title   = &quot;圖2. 各治療組基線 CD4 分布&quot;,
     x       = &quot;治療組別&quot;,
-    y       = &quot;基線 CD4（cells/mm³）&quot;,
+    y       = &quot;基線 CD4（cells/mm&#179;）&quot;,
     caption = &quot;註. 中線是中位數，盒子涵蓋 Q1 至 Q3，散點代表個別受試者。N = 2,139。&quot;
   ) +
   theme_minimal(base_size = 12, base_family = &quot;Microsoft JhengHei&quot;) +
@@ -299,7 +313,7 @@ figure2 &lt;- ggplot(hiv, aes(x = trt, y = cd40,
                                    color = &quot;gray40&quot;)
   )
 
-# 圖3
+# 畫圖3：用長條圖呈現三種先前治療經驗的人數與百分比
 figure3 &lt;- hiv |&gt;
   count(strat) |&gt;
   mutate(pct = round(n / sum(n) * 100, 1)) |&gt;
@@ -329,7 +343,7 @@ figure3 &lt;- hiv |&gt;
                                    color = &quot;gray40&quot;)
   )
 
-# 表4
+# 算出全體「停止指定治療」的比例，再比較有治療史 vs 無治療史的風險倍數（RR）
 n_stop          &lt;- sum(hiv$offtrt == &quot;是&quot;, na.rm = TRUE)
 n_total         &lt;- nrow(hiv)
 stop_proportion &lt;- n_stop / n_total
@@ -345,6 +359,7 @@ rate_none  &lt;- tbl_2x2[&quot;無治療史&quot;, &quot;是&quot;] /
               rowSums(tbl_2x2)[&quot;無治療史&quot;]
 RR         &lt;- rate_prior / rate_none
 
+# 把全體與兩組停止指定治療的比例和 RR 整理成表4
 table4_data &lt;- data.frame(
   指標 = c(&quot;全體停止指定治療比例&quot;,
             &quot;有治療史組停止指定治療比例&quot;,
@@ -358,7 +373,7 @@ table4_data &lt;- data.frame(
     as.character(round(RR, 2))
   ),
   說明 = c(
-    &quot;第96 ± 5週前曾停止指定治療的受試者&quot;,
+    &quot;第96 &#177; 5週前曾停止指定治療的受試者&quot;,
     &quot;試驗前有抗反轉錄病毒治療史&quot;,
     &quot;試驗前無抗反轉錄病毒治療史&quot;,
     &quot;有治療史組相對於無治療史組的風險倍數&quot;
@@ -389,20 +404,22 @@ table4 &lt;- table4_data |&gt;
     heading.align                     = &quot;left&quot;
   )
 
-# 顯示已建立的圖表與表格
-print(figure1)
-print(figure2)
-print(figure3)
+# 把做好的圖和表格都印出來看
 print(table1)
 print(table2)
 print(table3)
-print(table4)</code></pre></details><div class="tablewrap"><table><caption>表 1　主要數值變項（CD4 單位：cells/mm³）</caption><thead><tr><th>變項</th><th>人數</th><th>平均數</th><th>標準差</th><th>中位數</th></tr></thead><tbody><tr><td>基線年齡（歲）</td><td>2139</td><td>35.25</td><td>8.71</td><td>34</td></tr><tr><td>基線體重（kg）</td><td>2139</td><td>75.13</td><td>13.26</td><td>74.39</td></tr><tr><td>基線 CD4（cells/mm³）</td><td>2139</td><td>350.5</td><td>118.57</td><td>340</td></tr><tr><td>第20 ± 5週 CD4（cells/mm³）</td><td>2139</td><td>371.31</td><td>144.63</td><td>353</td></tr></tbody></table></div><div class="note"><p><b>結果與解釋：</b>平均年齡為 35.25 歲，基線與追蹤 CD4 中位數分別為 340 與 353。平均 CD4 由 350.50 增至 371.31，是否有明顯差異仍需要後續檢定。</p></div><div class="tablewrap"><table><caption>表 2　先前治療經驗</caption><thead><tr><th>先前治療經驗</th><th>人數</th><th>百分比（%）</th></tr></thead><tbody><tr><td>未曾治療</td><td>886</td><td>41.4</td></tr><tr><td>超過1週至52週</td><td>410</td><td>19.2</td></tr><tr><td>超過52週</td><td>843</td><td>39.4</td></tr></tbody></table></div><div class="tablewrap"><table><caption>表 3　有無治療史與停止指定治療</caption><thead><tr><th>分組</th><th>事件數</th><th>人數</th><th>比例</th></tr></thead><tbody><tr><td>有治療史</td><td>441</td><td>1253</td><td>35.2%</td></tr><tr><td>無治療史</td><td>335</td><td>886</td><td>37.8%</td></tr><tr><td>全體</td><td>776</td><td>2139</td><td>36.3%</td></tr></tbody></table></div><div class="note"><p><b>結果與解釋：</b>未曾接受治療的受試者占 41.4%。有治療史者停止指定治療比例略低，RR = 0.93。這只是未調整的比例比較，與 W10 的研究終點事件不同。</p></div><p class="source">原始成果：<a href="https://github.com/williamchiu88/work1/tree/main/results/W02">R 腳本、圖表與 CSV</a> · <a href="https://drjackchang.github.io/advstat/week02.html">W02 教材</a> · <a href="course.html">完整十週實作</a></p></section><section class="section" id="visual"><h2>三、資料視覺化｜W03</h2><p><strong>我想知道什麼？</strong>追蹤 CD4 如何分布？不同治療組、基線與追蹤 CD4 有什麼差別或關聯？</p><p class="method"><strong>為什麼選擇這個統計方法？</strong>用直方圖和密度圖看分布，盒鬚圖比較各組位置及散布，長條圖呈現組別比例，散點圖觀察兩次 CD4 的關係。</p><details class="editor-code"><summary>W03｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>library(tidyverse)
+print(figure1)
+print(figure2)
+print(figure3)
+print(table4)</code></pre></details><div class="tablewrap"><table><caption>表 1　主要數值變項（CD4 單位：cells/mm³）</caption><thead><tr><th>變項</th><th>人數</th><th>平均數</th><th>標準差</th><th>中位數</th></tr></thead><tbody><tr><td>基線年齡（歲）</td><td>2139</td><td>35.25</td><td>8.71</td><td>34</td></tr><tr><td>基線體重（kg）</td><td>2139</td><td>75.13</td><td>13.26</td><td>74.39</td></tr><tr><td>基線 CD4（cells/mm³）</td><td>2139</td><td>350.5</td><td>118.57</td><td>340</td></tr><tr><td>第20 ± 5週 CD4（cells/mm³）</td><td>2139</td><td>371.31</td><td>144.63</td><td>353</td></tr></tbody></table></div><div class="note"><p><b>看到什麼結果？／結果代表什麼？</b>受試者平均年齡是 35.25 歲。基線 CD4（治療前）平均 350.50、中位數 340，到了第 20 ± 5 週平均來到 371.31、中位數 353。看起來全體的 CD4 稍微變高了，但這只是先看大概數字，是不是真的有明顯差異，後面還會用統計檢定正式確認。</p></div><div class="tablewrap"><table><caption>表 2　先前治療經驗（strat）</caption><thead><tr><th>先前治療經驗</th><th>人數</th><th>百分比（%）</th><th>累積百分比（%）</th></tr></thead><tbody><tr><td>未曾治療</td><td>886</td><td>41.4</td><td>41.4</td></tr><tr><td>超過1週至52週</td><td>410</td><td>19.2</td><td>60.6</td></tr><tr><td>超過52週</td><td>843</td><td>39.4</td><td>100</td></tr></tbody></table></div><div class="tablewrap"><table><caption>表 3　有無治療史（str2）與停止指定治療（offtrt）</caption><thead><tr><th>分組</th><th>停止治療人數</th><th>總人數</th><th>比例</th></tr></thead><tbody><tr><td>有治療史</td><td>441</td><td>1253</td><td>35.2%</td></tr><tr><td>無治療史</td><td>335</td><td>886</td><td>37.8%</td></tr><tr><td>全體</td><td>776</td><td>2139</td><td>36.3%</td></tr></tbody></table></div><div class="tablewrap"><table><caption>表 4　停止指定治療比例與相對危險性（RR）</caption><thead><tr><th>指標</th><th>數值</th><th>白話說明</th></tr></thead><tbody><tr><td>全體停止指定治療比例</td><td>36.3% (776/2139)</td><td>第 96 ± 5 週前曾停止指定治療的受試者</td></tr><tr><td>有治療史組停止指定治療比例</td><td>35.2%</td><td>試驗前有抗反轉錄病毒治療史</td></tr><tr><td>無治療史組停止指定治療比例</td><td>37.8%</td><td>試驗前無抗反轉錄病毒治療史</td></tr><tr><td>相對危險性（RR）</td><td>0.93</td><td>有治療史組比例 ÷ 無治療史組比例</td></tr></tbody></table></div><div class="note"><p><b>看到什麼結果？／結果代表什麼？</b>大家在試驗前「未曾治療」的比例最大，占了 41.4%。另外，全體有 36.3% 的人在期間內停止指定治療；比較兩組可以看到，有治療史的人（35.2%）比例比沒治療史的人（37.8%）低一點點，算出來的相對危險性（RR）是 0.93，意思是有治療史這組的停止治療比例大約是沒治療史那組的 0.93 倍。這裡要提醒：這個比較沒有排除其他條件的影響，而且「停止指定治療（<code>offtrt</code>）」跟 W10 要看的「研究終點惡化事件（<code>label</code>）」是不一樣的指標。另外這只是臨床試驗裡的比例，不能用來推估一般人的 HIV 盛行率。</p></div><p class="source">原始成果：<a href="https://github.com/williamchiu88/work1/tree/main/results/W02">R 腳本、圖表與 CSV</a> · <a href="https://drjackchang.github.io/advstat/week02.html">W02 教材</a> · <a href="course.html">完整十週實作</a></p></section><section class="section" id="visual"><h2>三、資料視覺化｜W03</h2><p><strong>為什麼要做？</strong>光看平均數很難知道資料有沒有偏斜、不同組是不是重疊很多，所以我一次用五種圖搭配一張摘要表，把資料「畫出來看」：直方圖和密度圖用來觀察 <code>cd420</code>（第 20 ± 5 週 CD4 細胞數）的整體形狀，盒鬚圖用來比較四種治療組（<code>trt</code>）的位置和分散程度，長條圖確認各組人數分配均不均勻，散點圖則先看治療前（<code>cd40</code>）和治療後（<code>cd420</code>）有沒有一起上升或下降的關係。</p><details class="editor-code"><summary>W03｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 載入這週整理資料、做表格、畫圖會用到的套件
+library(tidyverse)
 library(gt)
 library(ggplot2)
 
+# 先記下轉換前的空值位置，確保轉換後沒有多出新的空值
 missing_before &lt;- is.na(hiv)
 
-# 共用 Factor 轉換
+# 把 15 個原本用數字代碼記的類別欄位轉成中文標籤（Factor）
 hiv$trt     &lt;- factor(hiv$trt, levels = c(0, 1, 2, 3),
                       labels = c(&quot;ZDV&quot;, &quot;ZDV+ddI&quot;, &quot;ZDV+Zal&quot;, &quot;ddI&quot;))
 hiv$hemo    &lt;- factor(hiv$hemo, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
@@ -419,18 +436,20 @@ hiv$strat   &lt;- factor(hiv$strat, levels = c(1, 2, 3),
 hiv$symptom &lt;- factor(hiv$symptom, levels = c(0, 1), labels = c(&quot;無症狀&quot;, &quot;有症狀&quot;))
 hiv$treat   &lt;- factor(hiv$treat, levels = c(0, 1), labels = c(&quot;僅ZDV&quot;, &quot;其他療法&quot;))
 hiv$offtrt  &lt;- factor(hiv$offtrt, levels = c(0, 1), labels = c(&quot;否&quot;, &quot;是&quot;))
-# label 對應 UCI cid，記錄是否觀察到 ACTG 175 研究終點。
+# label 對應 UCI 的 cid，記錄是否觀察到 ACTG 175 研究終點事件
 hiv$label   &lt;- factor(hiv$label, levels = c(0, 1),
                       labels = c(&quot;未觀察到事件&quot;, &quot;發生研究終點事件&quot;))
 
-# 檢查資料維度、型態及缺失值位置
+# 確認筆數、欄位數、Factor 個數、數值欄位個數與空值都正確
 stopifnot(
   identical(dim(hiv), c(2139L, 24L)),
   sum(vapply(hiv, is.factor, logical(1))) == 15L,
   sum(vapply(hiv, is.numeric, logical(1))) == 9L,
   identical(is.na(hiv), missing_before)
 )
-rm(missing_before)</code></pre></details><details class="editor-code"><summary>W03｜R 程式碼與完整圖表製作</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 圖1
+rm(missing_before)</code></pre></details><details class="editor-code"><summary>W03｜R 程式碼與完整圖表製作</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code># 延續上方剛載入的 tidyverse、gt、ggplot2，以及轉好的 hiv 資料
+
+# 畫圖1：第20 &#177; 5週 CD4 的直方圖，並畫上橘色平均數線和綠色中位數線，看整體分布有沒有偏斜
 figure1 &lt;- ggplot(hiv, aes(x = cd420)) +
   geom_histogram(bins = 20,
                  fill = &quot;#85B7EB&quot;,
@@ -456,8 +475,8 @@ figure1 &lt;- ggplot(hiv, aes(x = cd420)) +
                           round(median(hiv$cd420), 1)),
            color = &quot;#1D9E75&quot;, size = 3.5, family = &quot;Microsoft JhengHei&quot;) +
   labs(
-    title   = &quot;圖1. 第20 ± 5週 CD4 分布&quot;,
-    x       = &quot;第20 ± 5週 CD4（cells/mm³）&quot;,
+    title   = &quot;圖1. 第20 &#177; 5週 CD4 分布&quot;,
+    x       = &quot;第20 &#177; 5週 CD4（cells/mm&#179;）&quot;,
     y       = &quot;人數（人）&quot;,
     caption = &quot;註. 橘線標示平均數，綠線標示中位數。N = 2,139。&quot;
   ) +
@@ -469,7 +488,7 @@ figure1 &lt;- ggplot(hiv, aes(x = cd420)) +
                                 color = &quot;gray40&quot;)
   )
 
-# 圖2
+# 畫圖2：把四種治療組的密度曲線疊在一起，比較各組 CD4 數值集中的位置
 figure2 &lt;- ggplot(hiv, aes(x = cd420, fill = trt)) +
   geom_density(alpha = 0.5) +
   scale_fill_manual(
@@ -480,8 +499,8 @@ figure2 &lt;- ggplot(hiv, aes(x = cd420, fill = trt)) +
     name = &quot;治療組別&quot;
   ) +
   labs(
-    title   = &quot;圖2. 各治療組第20 ± 5週 CD4 密度分布&quot;,
-    x       = &quot;第20 ± 5週 CD4（cells/mm³）&quot;,
+    title   = &quot;圖2. 各治療組第20 &#177; 5週 CD4 密度分布&quot;,
+    x       = &quot;第20 &#177; 5週 CD4（cells/mm&#179;）&quot;,
     y       = &quot;密度&quot;,
     caption = &quot;註. 各色曲線顯示各組 CD4 數值分布的相對集中程度。N = 2,139。&quot;
   ) +
@@ -492,7 +511,7 @@ figure2 &lt;- ggplot(hiv, aes(x = cd420, fill = trt)) +
                                 color = &quot;gray40&quot;)
   )
 
-# 圖3
+# 畫圖3：用盒鬚圖加上個別散點，比較四種治療組追蹤 CD4 的中位數和分散範圍
 figure3 &lt;- ggplot(hiv, aes(x = trt, y = cd420,
                             fill = trt)) +
   geom_boxplot(alpha = 0.6,
@@ -507,9 +526,9 @@ figure3 &lt;- ggplot(hiv, aes(x = trt, y = cd420,
                &quot;ddI&quot;     = &quot;#C6B7E6&quot;)
   ) +
   labs(
-    title   = &quot;圖3. 各治療組第20 ± 5週 CD4 比較&quot;,
+    title   = &quot;圖3. 各治療組第20 &#177; 5週 CD4 比較&quot;,
     x       = &quot;治療組別&quot;,
-    y       = &quot;第20 ± 5週 CD4（cells/mm³）&quot;,
+    y       = &quot;第20 &#177; 5週 CD4（cells/mm&#179;）&quot;,
     caption = &quot;註. 盒內中線是中位數，盒子涵蓋 Q1 至 Q3，散點代表個別受試者。N = 2,139。&quot;
   ) +
   theme_minimal(base_size = 12, base_family = &quot;Microsoft JhengHei&quot;) +
@@ -520,7 +539,7 @@ figure3 &lt;- ggplot(hiv, aes(x = trt, y = cd420,
                                    color = &quot;gray40&quot;)
   )
 
-# 圖4
+# 畫圖4：用長條圖看四種治療組的人數和百分比，確認分組是否均勻
 figure4 &lt;- hiv |&gt;
   count(trt) |&gt;
   mutate(pct = round(n / sum(n) * 100, 1)) |&gt;
@@ -551,7 +570,7 @@ figure4 &lt;- hiv |&gt;
                                    color = &quot;gray40&quot;)
   )
 
-# 圖5
+# 畫圖5：用散點圖看治療前（基線）和第20 &#177; 5週 CD4 的關係，並加上一條全體趨勢線
 figure5 &lt;- ggplot(hiv, aes(x = cd40, y = cd420,
                             color = trt)) +
   geom_point(alpha = 0.5, size = 1.8) +
@@ -566,9 +585,9 @@ figure5 &lt;- ggplot(hiv, aes(x = cd40, y = cd420,
     name = &quot;治療組別&quot;
   ) +
   labs(
-    title   = &quot;圖5. 基線與第20 ± 5週 CD4 的關係&quot;,
-    x       = &quot;基線 CD4（cells/mm³）&quot;,
-    y       = &quot;第20 ± 5週 CD4（cells/mm³）&quot;,
+    title   = &quot;圖5. 基線與第20 &#177; 5週 CD4 的關係&quot;,
+    x       = &quot;基線 CD4（cells/mm&#179;）&quot;,
+    y       = &quot;第20 &#177; 5週 CD4（cells/mm&#179;）&quot;,
     caption = &quot;註. 深色線為全體線性趨勢，灰帶為平均趨勢的 95% 信賴區間。N = 2,139。&quot;
   ) +
   theme_minimal(base_size = 12, base_family = &quot;Microsoft JhengHei&quot;) +
@@ -578,7 +597,7 @@ figure5 &lt;- ggplot(hiv, aes(x = cd40, y = cd420,
                                 color = &quot;gray40&quot;)
   )
 
-# 表1
+# 整理表1：把四種治療組第20 &#177; 5週 CD4 的平均數、標準差、中位數與四分位數排成表格
 table1_data &lt;- hiv |&gt;
   group_by(trt) |&gt;
   summarise(
@@ -595,7 +614,7 @@ table1_data &lt;- hiv |&gt;
 table1 &lt;- table1_data |&gt;
   gt() |&gt;
   tab_header(
-    title = &quot;表1. 各治療組第20 ± 5週 CD4 描述統計&quot;
+    title = &quot;表1. 各治療組第20 &#177; 5週 CD4 描述統計&quot;
   ) |&gt;
   tab_spanner(
     label   = &quot;集中趨勢&quot;,
@@ -606,7 +625,7 @@ table1 &lt;- table1_data |&gt;
     columns = c(Q1, Q3)
   ) |&gt;
   tab_source_note(
-    source_note = &quot;註. 單位為 cells/mm³。Q1、Q3 分別是第25及第75百分位。&quot;
+    source_note = &quot;註. 單位為 cells/mm&#179;。Q1、Q3 分別是第25及第75百分位。&quot;
   ) |&gt;
   cols_align(align = &quot;center&quot;, columns = -治療組別) |&gt;
   cols_align(align = &quot;left&quot;,   columns = 治療組別) |&gt;
@@ -629,13 +648,13 @@ table1 &lt;- table1_data |&gt;
     heading.align                     = &quot;left&quot;
   )
 
-# 顯示已建立的圖表與表格
+# 把做好的 5 張圖和表1 都印出來看
 print(figure1)
 print(figure2)
 print(figure3)
 print(figure4)
 print(figure5)
-print(table1)</code></pre></details><div class="figs"><figure><img src="results/W03/figure1.png" alt="圖1｜第20 ± 5週 CD4 直方圖" loading="lazy"><figcaption>圖 1　追蹤 CD4 直方圖：高值方向尾巴較長，呈右偏。</figcaption></figure><figure><img src="results/W03/figure2.png" alt="圖2｜各治療組第20 ± 5週 CD4 密度圖" loading="lazy"><figcaption>圖 2　各治療組密度圖：ZDV+ddI 的曲線較往高值延伸。</figcaption></figure></div><div class="figs"><figure><img src="results/W03/figure3.png" alt="圖3｜各治療組第20 ± 5週 CD4 盒鬚圖" loading="lazy"><figcaption>圖 3　各組追蹤 CD4 盒鬚圖與抖點：ZDV+ddI 的中位數最高。</figcaption></figure><figure><img src="results/W03/figure4.png" alt="圖4｜各治療組人數百分比長條圖" loading="lazy"><figcaption>圖 4　四組受試者人數相近，各占約四分之一。</figcaption></figure></div><figure><img src="results/W03/figure5.png" alt="圖5｜基線與第20 ± 5週 CD4 散點圖" loading="lazy"><figcaption>圖 5　基線與追蹤 CD4 散點圖：整體呈正向關係。</figcaption></figure><div class="note"><p><b>結果與解釋：</b>追蹤 CD4 主要集中在中低數值，少數較高數值拉長右側尾巴。ZDV+ddI 組追蹤 CD4 中位數為 387，僅 ZDV 組為 330.5；兩組看起來有差異，但仍需進行統計檢定。</p></div><p class="source">原始成果：<a href="https://github.com/williamchiu88/work1/tree/main/results/W03">R 腳本、圖表與 CSV</a> · <a href="https://drjackchang.github.io/advstat/week03.html">W03 教材</a> · <a href="course.html">完整十週實作</a></p></section><section class="section" id="distribution"><h2>四、機率分布與相關分析｜W04–W05</h2><h3>W04｜平均數與 95% 信賴區間</h3><p><strong>我想知道什麼？</strong>cd420（第 20 ± 5 週 CD4 細胞數）的實測分布如何？整體與各治療組的平均數估計有多精確？</p><p class="method"><strong>為什麼選擇這個統計方法？</strong>用密度直方圖與理論常態曲線比較形狀。各組超過 500 人，以大樣本近似平均數的抽樣分布，使用 t 信賴區間估計平均數。</p><details class="editor-code"><summary>W04｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>library(tidyverse)
+print(table1)</code></pre></details><div class="figs"><figure><img src="results/W03/figure1.png" alt="圖1｜第20 ± 5週 CD4 直方圖" loading="lazy"><figcaption>圖 1　追蹤 CD4 直方圖：多數集中在中低數值，右側尾巴較長。</figcaption></figure><figure><img src="results/W03/figure2.png" alt="圖2｜各治療組第20 ± 5週 CD4 密度圖" loading="lazy"><figcaption>圖 2　各治療組密度圖：ZDV+ddI 組的曲線較偏向高值。</figcaption></figure></div><div class="figs"><figure><img src="results/W03/figure3.png" alt="圖3｜各治療組第20 ± 5週 CD4 盒鬚圖" loading="lazy"><figcaption>圖 3　各組追蹤 CD4 盒鬚圖與散點：ZDV+ddI 中位數最高，各組分布重疊。</figcaption></figure><figure><img src="results/W03/figure4.png" alt="圖4｜各治療組人數百分比長條圖" loading="lazy"><figcaption>圖 4　各治療組人數分布：四組人數相近，各占約四分之一。</figcaption></figure></div><figure><img src="results/W03/figure5.png" alt="圖5｜基線與第20 ± 5週 CD4 散點圖" loading="lazy"><figcaption>圖 5　基線與追蹤 CD4 散點圖：整體趨勢線往右上方延伸。</figcaption></figure><div class="tablewrap"><table><caption>W03 表 1　各治療組第 20 ± 5 週 CD4 描述統計（單位：cells/mm³）</caption><thead><tr><th>治療組別</th><th>人數</th><th>平均數</th><th>標準差</th><th>中位數</th><th>Q1</th><th>Q3</th></tr></thead><tbody><tr><td>ZDV</td><td>532</td><td>336.14</td><td>130.96</td><td>330.5</td><td>243.75</td><td>418</td></tr><tr><td>ZDV+ddI</td><td>522</td><td>403.17</td><td>156.30</td><td>387.0</td><td>285.00</td><td>502</td></tr><tr><td>ZDV+Zal</td><td>524</td><td>372.04</td><td>135.03</td><td>353.0</td><td>272.00</td><td>458.25</td></tr><tr><td>ddI</td><td>561</td><td>374.32</td><td>147.36</td><td>356.0</td><td>270.00</td><td>468</td></tr></tbody></table></div><div class="note"><p><b>結果與解釋：</b>先看整體分布與分組人數，四種治療組（<code>trt</code>）的人數相當均勻，各占約 24.4% 到 26.2%（圖 4）。全體第 20 ± 5 週 CD4（<code>cd420</code>）大部分集中在 200 到 500 之間，右側拖了一條比較長的尾巴，代表有少數數值特別高的人，把平均數（371.3）稍微拉高於中位數（353）（圖 1）。從密度圖、盒鬚圖和表 1 可以初步看到，合併療法的 ZDV+ddI 組中位數最高（387），單用 ZDV 組中位數最低（330.5）；不過各組分布重疊不少，光看圖還不能確定是不是真的有顯著差異，後面會用統計檢定正式確認。</p><p>散點圖的點大致往右上方延伸（圖 5），代表治療前的基線 CD4（<code>cd40</code>）越高的人，第 20 ± 5 週的追蹤 CD4 通常也越高，兩者看起來有正向關係。這只是先用圖形觀察到的關聯趨勢，還不是因果結論；實際相關有多強、是不是顯著，會在 W05 用相關係數再算一次。</p></div><p class="source">原始成果：<a href="https://github.com/williamchiu88/work1/tree/main/results/W03">R 腳本、圖表與 CSV</a> · <a href="https://drjackchang.github.io/advstat/week03.html">W03 教材</a> · <a href="course.html">完整十週實作</a></p></section><section class="section" id="distribution"><h2>四、機率分布與相關分析｜W04–W05</h2><h3>W04｜平均數與 95% 信賴區間</h3><p><strong>我想知道什麼？</strong>cd420（第 20 ± 5 週 CD4 細胞數）的實測分布如何？整體與各治療組的平均數估計有多精確？</p><p class="method"><strong>為什麼選擇這個統計方法？</strong>用密度直方圖與理論常態曲線比較形狀。各組超過 500 人，以大樣本近似平均數的抽樣分布，使用 t 信賴區間估計平均數。</p><details class="editor-code"><summary>W04｜載入套件與 Factor 轉換</summary><button type="button" class="copy-r">複製 R 程式</button><pre><code>library(tidyverse)
 library(gt)
 
 missing_before &lt;- is.na(hiv)
